@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="nocturne">
+  <title>سبورة أسامة ضيف الله للحفظ والمراجعة — الاتصال العصبي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base structure adapted to classroom chalkboard green & chalk white */
+      --background: #0e261c;               /* deep forest-slate surrounding the board */
+      --surface-container-low: #143527;    /* primary matte chalkboard green */
+      --surface-container: #194231;        /* raised chalk card surface */
+      --surface-container-high: #20523d;   /* active / hover chalkboard surface */
+
+      /* Chalk typography */
+      --on-surface: #f4f7f2;               /* crisp chalk white */
+      --on-surface-variant: #cbe0d3;       /* soft chalk mist (secondary text, high contrast) */
+
+      /* Borders & Chalkboard wood trim */
+      --outline: #55856c;                  /* chalk frame border */
+      --outline-variant: #2b5c46;          /* subtle chalk gridlines & dividers */
+      --wood-frame: #5d3a21;               /* classroom wood border */
+      --wood-highlight: #7d5233;           /* wood bevel highlight */
+      --wood-shadow: #331e0f;              /* wood inner shadow */
+
+      /* Chalk accents */
+      --primary: #f3dc84;                  /* warm yellow chalk */
+      --on-primary: #10291e;
+      --primary-container: #284c35;
+      --on-primary-container: #faecc0;
+      --secondary: #8db89f;                /* sage chalk for icons/metadata */
+      --tertiary: #8be2da;                 /* cyan chalk for secondary signals & diagrams */
+      --error: #ff9c94;                    /* coral chalk for alerts/errors */
+      --on-error: #2b0c09;
+
+      /* Semantic */
+      --positive: #8be8a8;                 /* mint chalk for mastery & correct answers */
+      --warning: #f5be70;                  /* amber chalk */
+      --focus: #f3dc84;
+
+      /* Data & diagram series */
+      --data-1: #f3dc84;                   /* yellow chalk */
+      --data-2: #8be2da;                   /* cyan chalk */
+      --data-3: #8be8a8;                   /* mint chalk */
+      --data-4: #ff9c94;                   /* coral chalk */
+      --data-context: #527e66;             /* dimmed context strokes */
+
+      /* Fonts: handwritten Ruqaa + legible Cairo + JetBrains Mono */
+      --font-hand: 'Aref Ruqaa', 'Cairo', serif;
+      --font-clean: 'Cairo', sans-serif;
+      --font-headline: var(--font-hand);
+      --font-body: var(--font-hand);
+      --font-label: 'Cairo', 'JetBrains Mono', monospace;
+      --font-num: 'JetBrains Mono', monospace;
+
+      /* Type scale (dashboard/workspace) */
+      --display-size: clamp(1.85rem, 1.35rem + 1.5vw, 2.55rem);
+      --headline-size: clamp(1.3rem, 1.12rem + 0.65vw, 1.65rem);
+      --subhead-size: clamp(1.1rem, 1.02rem + 0.3vw, 1.28rem);
+      --body-size: clamp(1.02rem, 0.96rem + 0.22vw, 1.14rem);
+      --label-size: 0.8125rem;
+
+      /* Radii */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.625rem;
+      --rounded-full: 9999px;
+
+      /* Chalkboard effects */
+      --hairline: 1px dashed var(--outline-variant);
+      --hairline-solid: 1px solid var(--outline-variant);
+      --hairline-strong: 1.5px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(244, 247, 242, 0.06);
+      --chalk-dust: radial-gradient(circle at 18% 16%, rgba(244, 247, 242, 0.055), transparent 42%),
+                    radial-gradient(circle at 82% 78%, rgba(139, 226, 218, 0.04), transparent 48%),
+                    radial-gradient(circle at 50% 50%, rgba(243, 220, 132, 0.025), transparent 65%);
+      --chalk-glow: 0 0 14px rgba(243, 220, 132, 0.16);
+      --board-shadow: 0 18px 45px rgba(4, 14, 10, 0.55);
+      --yellow-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--error) 13%, transparent);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    /* Clean-reading font toggle mode */
+    html.clean-font-mode {
+      --font-body: var(--font-clean);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.75;
+      letter-spacing: 0;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Chalkboard outer classroom frame */
+    .chalkboard-shell {
+      max-width: 1340px;
+      margin: var(--space-md) auto;
+      padding: var(--space-sm);
+      background: linear-gradient(145deg, var(--wood-highlight), var(--wood-frame) 40%, var(--wood-shadow));
+      border-radius: calc(var(--rounded-lg) + 4px);
+      box-shadow: var(--board-shadow);
+    }
+
+    .chalkboard-surface {
+      background-color: var(--surface-container-low);
+      background-image: var(--chalk-dust);
+      border: 2px solid var(--wood-shadow);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      position: relative;
+    }
+
+    /* Masthead header */
+    .board-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: 2px dashed var(--outline);
+    }
+
+    .board-title-wrap {
+      flex: 1 1 380px;
+      min-width: 0;
+    }
+
+    .board-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--tertiary);
+      font-family: var(--font-clean);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--cyan-tint);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .board-title {
+      font-family: var(--font-hand);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .board-title .chalk-accent {
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      text-underline-offset: 6px;
+    }
+
+    .board-subtitle {
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--subhead-size);
+    }
+
+    /* Header stats + tools */
+    .board-controls-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      flex: 0 1 auto;
+      min-width: 280px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline-solid);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      text-align: center;
+    }
+
+    .kpi-num {
+      font-family: var(--font-num);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .kpi-label {
+      font-family: var(--font-clean);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+    }
+
+    /* Chalk buttons */
+    .chalk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-clean);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .chalk-btn:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .chalk-btn:active {
+      transform: translateY(0);
+    }
+
+    .chalk-btn.is-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chalk-btn.is-primary:hover {
+      box-shadow: var(--chalk-glow);
+      background: color-mix(in srgb, var(--primary) 90%, var(--on-surface));
+    }
+
+    .chalk-btn.is-positive {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+    }
+
+    .chalk-btn.is-danger {
+      background: var(--coral-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+
+    .chalk-btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Lesson Windows Navigation Dock */
+    .windows-dock {
+      margin-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .window-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-height: 54px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline-solid);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: right;
+      position: relative;
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .window-tab:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .window-tab.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: var(--chalk-glow);
+    }
+
+    .window-tab.is-qa-tab {
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+      background: var(--cyan-tint);
+    }
+
+    .window-tab.is-qa-tab.is-active {
+      background: color-mix(in srgb, var(--tertiary) 22%, var(--surface-container));
+      border-color: var(--tertiary);
+    }
+
+    .tab-num {
+      font-family: var(--font-clean);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .window-tab.is-qa-tab .tab-num {
+      color: var(--tertiary);
+    }
+
+    .tab-title {
+      font-family: var(--font-hand);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    .tab-progress-dot {
+      font-family: var(--font-num);
+      font-size: 0.7rem;
+      color: var(--positive);
+    }
+
+    /* Main Workspace Grid: Active Lesson Window + Chalk Margin Notes */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+      align-items: start;
+    }
+
+    .workspace-grid > * { min-width: 0; }
+
+    /* Window Frame */
+    .lesson-window {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+      overflow: hidden;
+    }
+
+    .window-titlebar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--background);
+      border-bottom: 1.5px dashed var(--outline);
+    }
+
+    .window-dots {
+      display: inline-flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .w-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .w-dot.d1 { background: var(--error); }
+    .w-dot.d2 { background: var(--primary); }
+    .w-dot.d3 { background: var(--positive); }
+
+    .window-heading-group {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .window-heading {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .window-desc {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    .window-body {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Section Jump Chips */
+    .section-index-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .index-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      border: var(--hairline-solid);
+      color: var(--on-surface-variant);
+      font-family: var(--font-clean);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .index-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .index-chip.is-mastered {
+      border-color: var(--positive);
+      color: var(--positive);
+      background: var(--mint-tint);
+    }
+
+    /* Interactive Diagram Chalk Well */
+    .diagram-well {
+      background: var(--background);
+      border: 1.5px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .diagram-title {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: var(--subhead-size);
+      color: var(--tertiary);
+    }
+
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .svg-stage {
+      width: 100%;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: var(--hairline-solid);
+      padding: var(--space-sm);
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      display: block;
+    }
+
+    /* Chalk SVG classes (no inline hex) */
+    .chalk-stroke { stroke: var(--on-surface); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .chalk-stroke-thin { stroke: var(--on-surface-variant); fill: none; stroke-width: 1.4; stroke-dasharray: 4 3; }
+    .chalk-fill-dim { fill: var(--surface-container); stroke: var(--outline); stroke-width: 1.5; }
+    .chalk-yellow { stroke: var(--primary); fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .chalk-yellow-fill { fill: var(--yellow-tint); stroke: var(--primary); stroke-width: 2; }
+    .chalk-cyan { stroke: var(--tertiary); fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .chalk-cyan-fill { fill: var(--cyan-tint); stroke: var(--tertiary); stroke-width: 2; }
+    .chalk-mint { stroke: var(--positive); fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .chalk-mint-fill { fill: var(--mint-tint); stroke: var(--positive); stroke-width: 2; }
+    .chalk-coral { stroke: var(--error); fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .chalk-coral-fill { fill: var(--coral-tint); stroke: var(--error); stroke-width: 2; }
+    .chalk-text { fill: var(--on-surface); font-family: var(--font-hand); font-size: 13px; }
+    .chalk-text-sm { fill: var(--on-surface-variant); font-family: var(--font-clean); font-size: 11px; font-weight: 600; }
+    .chalk-hotspot { cursor: pointer; transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+    .chalk-hotspot:hover { opacity: 0.9; }
+    .chalk-hotspot.is-selected { filter: drop-shadow(0 0 6px var(--primary)); }
+
+    .diagram-inspector {
+      background: var(--surface-container);
+      border: var(--hairline-solid);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .inspector-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+      font-family: var(--font-clean);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--yellow-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+      color: var(--on-surface);
+    }
+
+    .inspector-body {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.96rem;
+    }
+
+    .hotspot-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .hotspot-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-solid);
+      color: var(--on-surface-variant);
+      font-family: var(--font-clean);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hotspot-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Lesson Sections (Accordion + Detail + Interactive Mini-Lab + Section Q&A) */
+    .lesson-sections-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .lesson-section-card {
+      background: var(--surface-container-low);
+      border: var(--hairline-solid);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+
+    .lesson-section-card.is-mastered {
+      border-color: color-mix(in srgb, var(--positive) 60%, transparent);
+    }
+
+    .section-head-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      text-align: right;
+      min-height: 54px;
+    }
+
+    .section-head-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .section-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--rounded);
+      background: var(--yellow-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      color: var(--primary);
+      font-family: var(--font-num);
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-title-text {
+      font-family: var(--font-hand);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-family: var(--font-clean);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: var(--hairline-solid);
+    }
+
+    .status-pill.is-done {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+    }
+
+    .section-content-body {
+      padding: 0 var(--space-lg) var(--space-lg);
+      border-top: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .section-content-body[hidden] {
+      display: none;
+    }
+
+    .chalk-prose {
+      margin-top: var(--space-md);
+      color: var(--on-surface);
+      max-width: 72ch;
+    }
+
+    .chalk-prose p { margin: 0 0 var(--space-sm); }
+
+    .chalk-points {
+      list-style: none;
+      margin: var(--space-sm) 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .chalk-points li {
+      position: relative;
+      padding-right: 1.35rem;
+      color: var(--on-surface-variant);
+    }
+
+    .chalk-points li::before {
+      content: '✦';
+      position: absolute;
+      right: 0;
+      top: 0;
+      color: var(--primary);
+      font-size: 0.85rem;
+    }
+
+    .chalk-points strong {
+      color: var(--on-surface);
+    }
+
+    /* Callout boxes on the blackboard */
+    .chalk-callout {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border-right: 4px solid var(--primary);
+      background: var(--yellow-tint);
+      color: var(--on-surface);
+    }
+
+    .chalk-callout.is-cyan {
+      border-right-color: var(--tertiary);
+      background: var(--cyan-tint);
+    }
+
+    .chalk-callout.is-coral {
+      border-right-color: var(--error);
+      background: var(--coral-tint);
+    }
+
+    .chalk-callout-title {
+      font-family: var(--font-hand);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    .chalk-callout.is-cyan .chalk-callout-title { color: var(--tertiary); }
+    .chalk-callout.is-coral .chalk-callout-title { color: var(--error); }
+
+    /* Structured comparison tables */
+    .chalk-table-wrap {
+      overflow-x: auto;
+      border: var(--hairline-solid);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+
+    .chalk-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.94rem;
+    }
+
+    .chalk-table th {
+      font-family: var(--font-clean);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1.5px solid var(--outline);
+    }
+
+    .chalk-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface-variant);
+      vertical-align: top;
+    }
+
+    .chalk-table tr:last-child td { border-bottom: 0; }
+
+    /* Interactive Widget inside Section */
+    .section-interactive-box {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .interactive-label {
+      font-family: var(--font-clean);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--tertiary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Flow / Pathway Chain */
+    .pathway-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .pathway-node {
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1.5px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-hand);
+      font-size: 1rem;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .pathway-node.is-lit {
+      background: var(--yellow-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: var(--chalk-glow);
+    }
+
+    .pathway-arrow {
+      color: var(--tertiary);
+      font-family: var(--font-clean);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Section Embedded Q&A */
+    .section-qa-box {
+      background: var(--surface-container);
+      border: 1.5px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .section-qa-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .section-qa-title {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .qa-item {
+      background: var(--surface-container-low);
+      border: var(--hairline-solid);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .qa-question {
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .qa-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .qa-opt-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-solid);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      text-align: right;
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .qa-opt-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .qa-opt-btn.is-correct {
+      background: var(--mint-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 700;
+    }
+
+    .qa-opt-btn.is-wrong {
+      background: var(--coral-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .qa-feedback {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline-solid);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    .qa-feedback.is-good { border-color: var(--positive); color: var(--positive); }
+    .qa-feedback.is-bad { border-color: var(--error); color: var(--error); }
+
+    .section-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    /* Dedicated Q&A Window Controls */
+    .qa-bank-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--background);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-solid);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-family: var(--font-clean);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    .chalk-input, .chalk-select, .chalk-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.94rem;
+    }
+
+    .chalk-select {
+      padding-left: 2rem;
+    }
+
+    .chalk-textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .qa-mode-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .qa-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .flashcard {
+      background: var(--surface-container-low);
+      border: var(--hairline-solid);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      justify-content: space-between;
+    }
+
+    .flashcard-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-clean);
+      font-size: 0.76rem;
+      color: var(--tertiary);
+    }
+
+    .flashcard-q {
+      font-family: var(--font-hand);
+      font-size: 1.16rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .flashcard-a {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border-right: 3px solid var(--primary);
+      color: var(--on-primary-container);
+      font-size: 0.94rem;
+    }
+
+    .flashcard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Margin Chalk Notebook Sidebar */
+    .chalk-aside {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .aside-title {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .mnemonic-card {
+      background: var(--background);
+      border: 1.5px dashed var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .mnemonic-chant {
+      font-family: var(--font-hand);
+      font-size: 1.12rem;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .status-toast {
+      font-family: var(--font-clean);
+      font-size: 0.82rem;
+      color: var(--positive);
+      min-height: 1.3em;
+    }
+
+    /* Chalk Ledge Footer */
+    .chalk-ledge {
+      margin-top: var(--space-lg);
+      padding: var(--space-md) var(--space-lg);
+      background: linear-gradient(180deg, var(--wood-highlight), var(--wood-frame));
+      border-radius: var(--rounded);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface);
+      font-family: var(--font-clean);
+      font-size: 0.84rem;
+    }
+
+    .chalk-sticks {
+      display: inline-flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .chalk-stick {
+      width: 34px;
+      height: 8px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .chalk-stick.white { background: var(--on-surface); }
+    .chalk-stick.yellow { background: var(--primary); }
+    .chalk-stick.cyan { background: var(--tertiary); }
+    .chalk-stick.coral { background: var(--error); }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .diagram-grid {
+        grid-template-columns: 1fr;
+      }
+      .qa-bank-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .chalkboard-shell {
+        margin: 0;
+        padding: var(--space-xs);
+        border-radius: 0;
+      }
+      .chalkboard-surface {
+        padding: var(--space-md);
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .windows-dock {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chalkboard-shell">
+    <div class="chalkboard-surface">
+
+      <header class="board-header">
+        <div class="board-title-wrap">
+          <div class="board-kicker">
+            <i data-lucide="sparkles" aria-hidden="true" style="width:16px;height:16px;"></i>
+            <span>مقطع الاتصال العصبي — السنة الرابعة متوسط (تحضير شهادة التعليم المتوسط)</span>
+          </div>
+          <h1 class="board-title">
+            سبورة <span class="chalk-accent">أسامة ضيف الله</span> للحفظ والمراجعة
+          </h1>
+          <p class="board-subtitle">
+            سبورة خضراء تفاعلية بكتابة يدوية بيضاء: نافذة مفصّلة لكل درس حسب العناوين والأقسام، رسوم طباشيرية حية، وأسئلة وأجوبة فورية لتثبيت الفهم.
+          </p>
+        </div>
+
+        <div class="board-controls-rail">
+          <div class="kpi-strip" aria-label="إحصائيات التقدم">
+            <div class="kpi-tile">
+              <span class="kpi-num" id="kpi-sections">0/21</span>
+              <span class="kpi-label">أقسام مثبتة</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-num" id="kpi-quiz">0%</span>
+              <span class="kpi-label">نسبة النجاح</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-num" id="kpi-stars">0</span>
+              <span class="kpi-label">نقاط المراجعة</span>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="chalk-btn" id="font-toggle-btn" onclick="toggleFontMode()">
+              <i data-lucide="type" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span>تبديل إلى خط أوضح</span>
+            </button>
+            <button type="button" class="chalk-btn" onclick="exportProgressSummary()">
+              <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span>تصدير الملخص</span>
+            </button>
+            <button type="button" class="chalk-btn is-danger" id="reset-progress-btn" onclick="handleResetProgress(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span>تصفير التقدم</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Windows Navigation Dock -->
+      <nav class="windows-dock" id="windows-dock" aria-label="نوافذ الدروس والأسئلة"></nav>
+
+      <!-- Main Workspace -->
+      <div class="workspace-grid">
+        <main id="active-window-host" aria-live="polite"></main>
+
+        <aside class="chalk-aside" aria-label="هامش السبورة للمراجعة">
+          <h2 class="aside-title">
+            <i data-lucide="bookmark-check" aria-hidden="true" style="width:18px;height:18px;"></i>
+            <span>بطاقة الحفظ السريع</span>
+          </h2>
+
+          <div class="mnemonic-card">
+            <p class="mnemonic-chant">أنشودة مستقبلات الجلد:</p>
+            <p style="margin:0;color:var(--on-surface-variant);font-size:0.95rem;">
+              «باصيني، روفيني، كراوز، مسنر، ميركل»<br>
+              <strong style="color:var(--tertiary);">ضغط شديد ← حرارة ← برودة ← لمس ← ضغط خفيف</strong><br>
+              <span style="font-size:0.86rem;">+ النهايات العصبية الحرة (الألم) + مستقبلات حركة الشعر.</span>
+            </p>
+          </div>
+
+          <div class="mnemonic-card" style="border-color:var(--tertiary);">
+            <p class="mnemonic-chant" style="color:var(--tertiary);">قاعدة التعليل في البيام:</p>
+            <p style="margin:0;color:var(--on-surface-variant);font-size:0.92rem;">
+              عند <strong>القطع / التخريب / التخدير / الإصابة</strong>:<br>
+              <span style="color:var(--primary);">1. اذكر العضو المصاب</span> +
+              <span style="color:var(--positive);">2. اذكر دوره</span> +
+              <span style="color:var(--error);">3. انْفِ دوره بالنتيجة!</span>
+            </p>
+          </div>
+
+          <div class="field-group">
+            <label for="osama-notes-input" class="field-label">دفتر ملاحظات أسامة (يُحفظ تلقائياً):</label>
+            <textarea id="osama-notes-input" class="chalk-textarea" oninput="saveOsamaNotes(this.value)" placeholder="اكتب هنا القوانين أو المصطلحات التي تريد مراجعتها لاحقاً..."></textarea>
+            <div class="status-toast" id="notes-save-status">جاهز للحفظ التلقائي</div>
+          </div>
+
+          <button type="button" class="chalk-btn is-primary" onclick="switchWindow('qa-bank')">
+            <i data-lucide="help-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+            <span>فتح نافذة الأسئلة والأجوبة الشاملة</span>
+          </button>
+        </aside>
+      </div>
+
+      <footer class="chalk-ledge">
+        <div class="chalk-sticks" aria-hidden="true">
+          <span class="chalk-stick white"></span>
+          <span class="chalk-stick yellow"></span>
+          <span class="chalk-stick cyan"></span>
+          <span class="chalk-stick coral"></span>
+        </div>
+        <div>المصدر العلمي: دروس الأستاذ شابو جمال الدين في مقطع الاتصال العصبي (الرابعة متوسط — المنهاج الجزائري).</div>
+        <div id="save-indicator">التقدم محفوظ تلقائياً</div>
+      </footer>
+
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODEL: 7 Lesson Windows + Dedicated Comprehensive Q&A Window
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'lesson-1',
+        shortNum: 'الدرس 01',
+        title: `الأعضاء الحسية والجلد والمستقبلات`,
+        subtitle: `التمييز بين العضو الحسي والحاسة والمنبه، طبقات الجلد الثلاث، والمستقبلات السبعة في الأدمة.`,
+        diagramType: 'skin',
+        sections: [
+          {
+            id: 'l1-s1',
+            title: `الفرق المقدس: العضو الحسي، الحاسة، والمنبه`,
+            prose: `في الاتصال العصبي يجب عدم الخلط إطلاقاً بين هذه المفاهيم الثلاثة الأساسية:`,
+            bullets: [
+              `<strong>العضو الحسي:</strong> عضو ملموس في جسمنا يستقبل التنبيهات، وعددها خمسة: <strong>العين، الأذن، الأنف، اللسان، والجلد</strong>.`,
+              `<strong>الحاسة:</strong> إدراك غير ملموس (لا يُلمس ولا يُمسك)، مثل: <strong>الرؤية، السمع، الشم، الذوق، واللمس</strong> (والجلد يمنحنا 7 أحاسيس مختلفة).`,
+              `<strong>المنبه:</strong> هو العامل الخارجي الذي أثار انتباه العضو الحسي: <strong>الضوء</strong> للعين (وليس الألوان!)، <strong>الصوت</strong> للأذن، <strong>الرائحة</strong> للأنف (وليس الوردة)، <strong>النكهة أو الطعم</strong> للسان، و<strong>الحرارة/البرودة/الضغط/الألم</strong> للجلد.`
+            ],
+            callout: {
+              tone: 'coral',
+              title: `انتبه من الخطأ الشائع!`,
+              text: `منبه العين هو «الضوء» وليس الألوان؛ ففي الظلام الدامس لا نرى أي لون حتى نشعل الضوء. ومنبه الأنف هو «الرائحة» وليس الزهرة.`
+            },
+            interactiveType: 'sense-classifier',
+            qa: [
+              {
+                id: 'q-l1-s1-1',
+                q: `انتظرت إيناس ظهور الضوء الأخضر لعبور الطريق. ما هو المنبه المقصود؟`,
+                options: [`الضوء الأخضر (الألوان)`, `الضوء`, `العين`, `الرؤية`],
+                correct: 1,
+                explain: `المنبه للعين هو الضوء مطلقاً، لأن غياب الضوء يمنع الرؤية؛ أما العين فهي العضو الحسي، والرؤية هي الحاسة.`
+              },
+              {
+                id: 'q-l1-s1-2',
+                q: `أهدت إيمان باقة ورد لوالدتها فاستحسنت رائحتها. ما هو العضو الحسي وما المنبه؟`,
+                options: [`العضو: الشم / المنبه: الورد`, `العضو: الأنف / المنبه: الرائحة`, `العضو: الأنف / المنبه: الوردة`, `العضو: اللسان / المنبه: الرائحة`],
+                correct: 1,
+                explain: `العضو الحسي الملموس هو الأنف، والحاسة هي الشم، والمنبه الذي أثار الأنف هو الرائحة.`
+              }
+            ]
+          },
+          {
+            id: 'l1-s2',
+            title: `طبقات الجلد الثلاث ودور كل طبقة`,
+            prose: `عند فحص مقطع صغير من الجلد تحت المجهر نجد ثلاث طبقات متتالية من الخارج إلى الداخل:`,
+            bullets: [
+              `<strong>1. طبقة البشرة (الخارجية):</strong> تحتوي على <strong>مسامات</strong> يخرج منها العرق، و<strong>منافذ</strong> يخرج منها الشعر.`,
+              `<strong>2. طبقة الأدمة (الوسطى — الأهم):</strong> هي الطبقة الحيوية التي تضم الأعصاب والأوعية و<strong>سبعة أنواع من المستقبلات الحسية</strong> المجهرية.`,
+              `<strong>3. طبقة تحت الأدمة (النسيج الدهني):</strong> تحتوي على <strong>خلايا دهنية</strong> تخزن فائض المغذيات بعد امتلاء الكبد والعضلات.`
+            ],
+            qa: [
+              {
+                id: 'q-l1-s2-1',
+                q: `في أي طبقة من طبقات الجلد تتواجد المستقبلات الحسية السبع المسؤولة عن الأحاسيس المختلفة؟`,
+                options: [`طبقة البشرة`, `طبقة الأدمة`, `طبقة تحت الأدمة (النسيج الدهني)`, `على سطح الشعر فقط`],
+                correct: 1,
+                explain: `طبقة الأدمة (الوسطى) هي أهم طبقة في الجلد لأنها تحتضن المستقبلات الحسية السبعة.`
+              }
+            ]
+          },
+          {
+            id: 'l1-s3',
+            title: `المستقبلات الحسية السبعة وخاصية النوعية`,
+            prose: `كل مستقبل حسي في الأدمة يتميز بشكل خاص ودور محدد، وعند كتابة دوره في الامتحان نقول: «مستقبل حسي خاص بـ...»:`,
+            table: {
+              headers: [`المستقبل الحسي`, `شكله المجهري المميز`, `دوره الوظيفي (صيغة الامتحان)`],
+              rows: [
+                [`جسيم روفيني`, `يشبه شكل القلب`, `مستقبل حسي خاص بالحرارة`],
+                [`جسيم كراوز`, `دائري بداخله تفرعات تشبه السلطة`, `مستقبل حسي خاص بالبرودة`],
+                [`جسيم باصيني`, `دوائر متداخلة كبصمة الإصبع`, `مستقبل حسي خاص بالضغط الشديد`],
+                [`أقراص ميركل`, `فروع تنتهي بأقراص (بعيدة عن الشعر)`, `مستقبل حسي خاص بالضغط الخفيف`],
+                [`جسيم مسنر`, `شكل هرمي بداخله خط متعرج`, `مستقبل حسي خاص باللمس`],
+                [`النهايات العصبية الحرة`, `فروع شجرة بدون أقراص في نهايتها`, `مستقبل حسي خاص بالألم`],
+                [`مستقبلات حركة الشعر`, `فروع بأقراص ملتفة تحت جريب الشعر`, `مستقبل حسي خاص بحركة الشعر`]
+              ]
+            },
+            callout: {
+              tone: 'cyan',
+              title: `خاصية النوعية في عمل المستقبلات`,
+              text: `يتميز عمل المستقبلات الحسية بخاصية «النوعية»: أي أن لكل مستقبل حسي منبه خاص به يجعله يستقبل نوعاً واحداً فقط من الإحساسات (جسيم روفيني لا يحس بالألم أو البرودة أبداً).`
+            },
+            qa: [
+              {
+                id: 'q-l1-s3-1',
+                q: `كيف نفرق في الرسم المجهري بين أقراص ميركل ومستقبلات حركة الشعر والنهايات العصبية الحرة؟`,
+                options: [
+                  `النهايات الحرة بلا أقراص؛ ومستقبلات حركة الشعر تحت جريب الشعر بينما أقراص ميركل بعيدة عن الشعر`,
+                  `النهايات الحرة تشبه القلب بينما ميركل تشبه البصمة`,
+                  `مستقبلات حركة الشعر لا تحتوي على أقراص`,
+                  `لا فرق بينها في الشكل ولا في الموضع`
+                ],
+                correct: 0,
+                explain: `النهايات العصبية الحرة تفرعات شجرية بلا أقراص. أما أقراص ميركل ومستقبلات حركة الشعر فلهما أقراص؛ ونميزهما بالموضع: مستقبلات حركة الشعر تحيط بجريب الشعر وأقراص ميركل بعيدة عنه.`
+              },
+              {
+                id: 'q-l1-s3-2',
+                q: `بماذا يتميز عمل المستقبلات الحسية إذا لم تتأثر النهايات الحرة بالحرارة؟`,
+                options: [`خاصية التعميم`, `خاصية النوعية`, `خاصية التعاكس`, `خاصية التجديد`],
+                correct: 1,
+                explain: `تتميز المستقبلات الحسية بخاصية النوعية: كل مستقبل حسي مخصص لمنبه واحد وإحساس واحد فقط.`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lesson-2',
+        shortNum: 'الدرس 02',
+        title: `الجهاز العصبي وبنية العصب`,
+        subtitle: `أقسام الجهاز العصبي المركزي والمحيطي، حماية المراكز العصبية، توضع المادتين الرمادية والبيضاء، وبنية العصب.`,
+        diagramType: 'nerve-system',
+        sections: [
+          {
+            id: 'l2-s1',
+            title: `أقسام الجهاز العصبي (المركزي والمحيطي)`,
+            prose: `يتكون الجهاز العصبي عند الإنسان من قسمين رئيسيين مترابطين ومتناظرين:`,
+            bullets: [
+              `<strong>1. الجهاز العصبي المركزي (المراكز العصبية):</strong> يضم <strong>الدماغ</strong> (المتكون من <strong>المخ + المخيخ + البصلة السيسائية</strong>) و<strong>النخاع الشوكي</strong> (أو الحبل الشوكي).`,
+              `<strong>2. الجهاز العصبي المحيطي:</strong> يضم <strong>الأعصاب</strong> وهي نوعان: <strong>أعصاب قحفية</strong> (تخرج من الدماغ) و<strong>أعصاب شوكية / نخاعية</strong> (تخرج من النخاع الشوكي).`,
+              `<strong>انتبه للفرق:</strong> الجمجمة والعمود الفقري (فقرات عظمية مجوفة) من <strong>الهيكل العظمي</strong>، أما الدماغ والنخاع الشوكي فهما أعضاء لحمية طرية من <strong>الجهاز العصبي</strong> محمية داخل تلك العظام.`
+            ],
+            qa: [
+              {
+                id: 'q-l2-s1-1',
+                q: `ما هي العناصر الثلاثة التي تشكل الدماغ؟`,
+                options: [
+                  `المخ والنخاع الشوكي والأعصاب`,
+                  `المخ والمخيخ والبصلة السيسائية`,
+                  `الجمجمة والسحايا والمخ`,
+                  `الأعصاب القحفية والأعصاب الشوكية والعمود الفقري`
+                ],
+                correct: 1,
+                explain: `الدماغ يتكون من ثلاثة عناصر: المخ، المخيخ، والبصلة السيسائية؛ ومع النخاع الشوكي يشكلان الجهاز العصبي المركزي.`
+              }
+            ]
+          },
+          {
+            id: 'l2-s2',
+            title: `حماية المخ والنخاع الشوكي وتوضع المادتين`,
+            prose: `نظراً لهشاشة النسيج العصبي وخطورة إصابته بالشلل، وفّر الله حماية محكمة له، كما يظهر تباين مهم في توضع المادة البيضاء والرمادية:`,
+            bullets: [
+              `<strong>طبقات حماية المخ (من الخارج للداخل):</strong> فروة الرأس ← عظام الجمجمة ← <strong>السحايا</strong> (ثلاثة أغشية تحمي المخ من الصدمات الخفيفة وتغذيه بالمغذيات و<bdi dir="ltr">O₂</bdi> عبر أوعيتها الدموية) ← المخ.`,
+              `<strong>حماية النخاع الشوكي:</strong> يمتد داخل القناة المجوفة لفقرات <strong>العمود الفقري</strong>.`,
+              `<strong>التناظر والتحكم المتعاكس:</strong> المخ مقسم إلى نصف كرة مخية أيسر (يتحكم في الجزء الأيمن من الجسم) ونصف كرة مخية أيمن (يتحكم في الجزء الأيسر).`
+            ],
+            table: {
+              headers: [`العضو المركزي`, `موقع المادة الرمادية`, `موقع المادة البيضاء`],
+              rows: [
+                [`المخ`, `محيطية (خارجية) — تُسمى القشرة المخية`, `مركزية (داخلية — مثل لب البطيخ)`],
+                [`النخاع الشوكي`, `مركزية (داخلية) على شكل حرف H`, `محيطية (خارجية تحيط بها)`]
+              ]
+            },
+            qa: [
+              {
+                id: 'q-l2-s2-1',
+                q: `كيف تتوضع المادتان الرمادية والبيضاء في المخ مقارنة بالنخاع الشوكي؟`,
+                options: [
+                  `متماثلتان في كليهما: الرمادية مركزية والبيضاء محيطية`,
+                  `متعاكستان: في المخ الرمادية محيطية والبيضاء مركزية، وفي النخاع الرمادية مركزية والبيضاء محيطية`,
+                  `المخ فيه مادة رمادية فقط دون مادة بيضاء`,
+                  `في المخ البيضاء محيطية والرمادية على شكل حرف H`
+                ],
+                correct: 1,
+                explain: `توضع المادتين متعاكس تماماً: المخ (رمادية محيطية / بيضاء مركزية)، والنخاع الشوكي (رمادية مركزية بشكل H / بيضاء محيطية).`
+              }
+            ]
+          },
+          {
+            id: 'l2-s3',
+            title: `البنية المجهرية للعصب`,
+            prose: `عند قطع العصب عرضياً أو طولياً نلاحظ أنه يشبه الكابل الكهربائي المنظم بدقة:`,
+            bullets: [
+              `يتكون العصب من عدة <strong>حزم من الألياف العصبية</strong> (يختلف عددها من عصب لآخر).`,
+              `تحتوي كل حزمة على عدد هائل من <strong>الألياف العصبية</strong> الممتدة على طول العصب.`,
+              `يفصل بين الحزم <strong>نسيج ضام</strong> تتخلله <strong>أوعية دموية</strong> (شرايين وأوردة) لتغذية الألياف.`,
+              `عند دخول العصب إلى النخاع الشوكي فإنه <strong>يتفرع إلى فرعين</strong>.`
+            ],
+            qa: [
+              {
+                id: 'q-l2-s3-1',
+                q: `ماذا يوجد في النسيج الضام الفاصل بين حزم الألياف العصبية داخل العصب؟`,
+                options: [`أجسام خلوية نجمية`, `أوعية دموية (شرايين وأوردة)`, `مستقبلات حسية`, `فقرات عظمية`],
+                correct: 1,
+                explain: `يفصل بين حزم الألياف العصبية نسيج ضام غني بالأوعية الدموية لتزويد العصب بالمغذيات والأكسجين.`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lesson-3',
+        shortNum: 'الدرس 03',
+        title: `الحركة اللاإرادية (المنعكس الفطري)`,
+        subtitle: `تعريف الفعل اللاإرادي وأمثلته، طبيعة الرسالة العصبية، الاتجاه الجابذ والنابذ، والمخطط الرسمي للقوس الانعكاسي.`,
+        diagramType: 'reflex-pathway',
+        sections: [
+          {
+            id: 'l3-s1',
+            title: `التمييز بين الحركة الإرادية واللاإرادية`,
+            prose: `قبل دراسة المسار العصبي، نميز نوعين من الحركات:`,
+            bullets: [
+              `<strong>الحركة الإرادية:</strong> نتحكم فيها بإرادتنا (مثل المشي، الكتابة، القفز، الجري)، والمركز العصبي المتحكم فيها هو <strong>المخ (سطح الحركة)</strong>.`,
+              `<strong>الحركة اللاإرادية (الفعل اللاإرادي):</strong> تحدث تلقائياً وبسرعة فائقة دون تدخل إرادتنا لحماية الجسم (مثل سحب اليد عند لمس إناء ساخن، سحب اليد عند وخز شوكة، رمش العين عند اقتراب جسم)، والمركز العصبي المتحكم فيها هو <strong>النخاع الشوكي</strong>.`
+            ],
+            qa: [
+              {
+                id: 'q-l3-s1-1',
+                q: `من هو المركز العصبي المسؤول عن الحركات اللاإرادية (المنعكسات)؟`,
+                options: [`المخيخ`, `النخاع الشوكي`, `سطح الحركة في المخ`, `البصلة السيسائية`],
+                correct: 1,
+                explain: `النخاع الشوكي هو المركز العصبي المتحكم في الحركات اللاإرادية؛ لأن معالجتها فيه تجعل الاستجابة فورية لحماية الجسم.`
+              }
+            ]
+          },
+          {
+            id: 'l3-s2',
+            title: `الرسالة العصبية والاتجاه الجابذ والنابذ`,
+            prose: `عندما يتنبه المستقبل الحسي فإنه يولّد تيارات كهربائية ضعيفة جداً، لكن في العلوم لا نكتب «تيار كهربائي» بل نسميها <strong>رسالة عصبية</strong> (أو سيالة عصبية):`,
+            bullets: [
+              `<strong>رسالة عصبية حسية:</strong> يولدها المستقبل الحسي وينقلها <strong>الليف العصبي الحسي (ناقل حسي)</strong> من المستقبل الحسي نحو النخاع الشوكي في <strong>اتجاه جابذ</strong>.`,
+              `<strong>رسالة عصبية حركية:</strong> يحولها النخاع الشوكي بعد استقبال وترجمة الرسالة الحسية، وينقلها <strong>الليف العصبي الحركي (ناقل حركي)</strong> من النخاع نحو العضلة في <strong>اتجاه نابذ</strong>.`,
+              `<strong>العضو المنفذ (العضلة):</strong> تستجيب للرسالة الحركية بـ<strong>التقلص</strong> فتُسحب اليد بسرعة.`
+            ],
+            callout: {
+              tone: 'default',
+              title: `المخطط النظامي الواجب حفظه للحركة اللاإرادية:`,
+              text: `تنبيه فعال ← مستقبل حسي (يولد رسالة حسية) ← ليف عصبي حسي / ناقل حسي (اتجاه جابذ) ← النخاع الشوكي [مركز عصبي: يستقبل، يترجم، ويحول لحركية] ← ليف عصبي حركي / ناقل حركي (اتجاه نابذ) ← العضلة [عضو منفذ: تستجيب بالتقلص].`
+            },
+            interactiveType: 'pathway-sim',
+            qa: [
+              {
+                id: 'q-l3-s2-1',
+                q: `ما اتجاه نقل الرسالة العصبية في الليف العصبي الحسي، وما اتجاهها في الليف العصبي الحركي؟`,
+                options: [
+                  `الحسي: اتجاه نابذ — الحركي: اتجاه جابذ`,
+                  `الحسي: اتجاه جابذ (نحو المركز) — الحركي: اتجاه نابذ (نحو العضلة)`,
+                  `كلاهما ينقلان بالاتجاه الجابذ`,
+                  `كلاهما ينقلان بالاتجاه النابذ`
+                ],
+                correct: 1,
+                explain: `من المستقبل الحسي نحو النخاع الشوكي: اتجاه جابذ. ومن النخاع الشوكي نحو العضلة المنفذة: اتجاه نابذ.`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lesson-4',
+        shortNum: 'الدرس 04',
+        title: `الخلية العصبية (العصبون) والنخاع الشوكي`,
+        subtitle: `المقطع العرضي للنخاع الشوكي (الجذر الخلفي والأمامي)، بنية العصبون وغمد النخاعين، وتجربة القطع والتجدد.`,
+        diagramType: 'neuron-cord',
+        sections: [
+          {
+            id: 'l4-s1',
+            title: `المقطع العرضي للنخاع الشوكي والجذران الخلفي والأمامي`,
+            prose: `عند قطع النخاع الشوكي عرضياً يظهر تفرع العصب الشوكي إلى فرعين واضحين:`,
+            bullets: [
+              `<strong>الجذر الخلفي:</strong> يتميز بوجود انتفاخ يُدعى <strong>العقدة الشوكية</strong>، ويمر عبره الليف العصبي الحسي القادم من المستقبل الحسي.`,
+              `<strong>الجذر الأمامي:</strong> خالٍ من العقدة الشوكية، ويمر عبره الليف العصبي الحركي المتجه نحو العضلة.`,
+              `<strong>توزع المكونات المجهري:</strong> تحتوي <strong>العقدة الشوكية</strong> على أجسام خلوية للعصبونات الحسية؛ وتحتوي <strong>المادة الرمادية</strong> للنخاع (حرف <bdi dir="ltr">H</bdi>) على أجسام خلوية نجمية للعصبونات الحركية؛ بينما تتكون <strong>المادة البيضاء</strong> من ألياف عصبية.`
+            ],
+            qa: [
+              {
+                id: 'q-l4-s1-1',
+                q: `مما تتكون المادة الرمادية ومما تتكون المادة البيضاء في النخاع الشوكي والمخ؟`,
+                options: [
+                  `الرمادية من ألياف عصبية والبيضاء من أجسام خلوية`,
+                  `الرمادية من أجسام خلوية والبيضاء من ألياف عصبية`,
+                  `الرمادية من نسيج ضام والبيضاء من سحايا`,
+                  `الرمادية في العقدة فقط والبيضاء في العضلة`
+                ],
+                correct: 1,
+                explain: `المادة الرمادية تتكون أساساً من أجسام خلوية (مسؤولة عن الترجمة)، أما المادة البيضاء فتتكون من ألياف عصبية.`
+              }
+            ]
+          },
+          {
+            id: 'l4-s2',
+            title: `مكونات العصبون (الخلية العصبية) وغمد النخاعين`,
+            prose: `العصبون هو الوحدة البنائية الأساسية للجهاز العصبي، ويتكون من ثلاثة أجزاء متصلة:`,
+            bullets: [
+              `<strong>1. الجسم الخلوي:</strong> يضم <strong>النواة</strong>، و<strong>الهيولى (السيتوبلازم)</strong>، و<strong>الغشاء الهيولي</strong>، و<strong>الزوائد الشجيرية</strong>. (دائري في العصبون الحسي، ونجمي في العصبون الحركي).`,
+              `<strong>2. الليف العصبي:</strong> يتكون من <strong>محور أسطواني</strong> ينقل الرسالة العصبية، ومحاط بمادة عازلة للكهرباء هي <strong>غمد النخاعين</strong> لمنع حدوث دارة مستقصرَة بين آلاف الألياف المتلاصقة داخل الحزمة!`,
+              `<strong>3. التفرعات النهائية:</strong> تتواجد في نهاية العصبون لنقل الرسالة نحو العصبون التالي أو العضلة.`,
+              `<strong>الفرق بين العصب والعصبون:</strong> العصبون خلية عصبية واحدة، أما العصب فهو مجموعة حزم من الألياف العصبية التابعة للعصبونات + نسيج ضام + أوعية دموية.`
+            ],
+            qa: [
+              {
+                id: 'q-l4-s2-1',
+                q: `لماذا لا يحدث تماس كهربائي (دارة مستقصرة) بين آلاف الألياف العصبية المتلاصقة داخل حزمة العصب؟`,
+                options: [
+                  `لأن الألياف تنقل الدم فقط`,
+                  `لأن المحور الأسطواني مغلف بمادة عازلة هي غمد النخاعين`,
+                  `لأن الألياف مفصولة بعظام العمود الفقري`,
+                  `لأن النخاع الشوكي يوقف الكهرباء`
+                ],
+                correct: 1,
+                explain: `غمد النخاعين يغلف المحور الأسطواني ويعمل كمادة عازلة تمنع انتقال الشحنات بين الألياف المتجاورة.`
+              }
+            ]
+          },
+          {
+            id: 'l4-s3',
+            title: `تجربة قطع العصبون (دور النواة في التجديد الخلوي)`,
+            prose: `إذا قطعنا خلية عصبية إلى جزأين: جزء (1) يحتوي على الجسم الخلوي والنواة، وجزء (2) منفصل عن النواة:`,
+            bullets: [
+              `<strong>الجزء (1) المتصل بالنواة:</strong> <strong>يتجدد</strong> (يلتئم موضع القطع) لأن <strong>النواة</strong> هي المسؤولة عن التجديد الخلوي.`,
+              `<strong>الجزء (2) المنفصل عن النواة:</strong> <strong>يستحيل / يضمحل / يتلاشى</strong> لغياب النواة عنه.`
+            ],
+            callout: {
+              tone: 'coral',
+              title: `ملاحظة تعبيرية مهمة:`,
+              text: `في الإجابة العلمية نكتب: «يستحيل» أو «يضمحل» أو «يتلاشى» الجزء الخالي من النواة، ولا نكتفي بكلمة «يموت».`
+            },
+            qa: [
+              {
+                id: 'q-l4-s3-1',
+                q: `عند قطع ليف عصبي عن جسمه الخلوي، ماذا يحدث للجزء البعيد غير المتصل بالنواة؟`,
+                options: [
+                  `يتجدد وينمو من جديد بسرعة`,
+                  `يستحيل ويضمحل ويتلاشى لعدم اتصاله بالنواة المسؤولة عن التجديد الخلوي`,
+                  `يتحول إلى مستقبل حسي`,
+                  `يبقى حياً وينقل الرسائل الحركية`
+                ],
+                correct: 1,
+                explain: `النواة ضرورية للتجديد الخلوي؛ لذلك يتجدد الجزء المتصل بالنواة، بينما يستحيل ويضمحل الجزء المنفصل عنها.`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lesson-5',
+        shortNum: 'الدرس 05',
+        title: `الحركة الإرادية وفصوص وشقوق المخ`,
+        subtitle: `الشقوق الثلاثة والفصوص الأربعة، السطوح القشرية الستة، مسار الحركة الإرادية (تحت الرقبة وفي الوجه)، وتمارين الإصابات الدماغية.`,
+        diagramType: 'brain-lobes',
+        sections: [
+          {
+            id: 'l5-s1',
+            title: `تشريح المخ: الشقوق الثلاثة والفصوص الأربعة`,
+            prose: `تُحدَّد جهة نصف الكرة المخية من موقع <strong>المخيخ</strong> الذي يكون دائماً في الخلف. وفي كل نصف كرة مخية توجد 3 شقوق (المجموع 6 في المخ) تقسمه إلى 4 فصوص:`,
+            bullets: [
+              `<strong>الشقوق الثلاثة:</strong> <strong>شق رولاندو</strong> (انتبه: رولاندو وليس رونالدو!)، <strong>شق سيلفيوس</strong>، و<strong>الشق القائم</strong>.`,
+              `<strong>الفصوص الأربعة:</strong> <strong>الفص الجبهي</strong> (في الأمام)، <strong>الفص الجداري</strong> (في الأعلى)، <strong>الفص الصدغي</strong> (في الأسفل)، و<strong>الفص القفوي</strong> (في الخلف، يضم سطح الرؤية).`,
+              `<strong>لماذا المخ مقسم لسطوح؟</strong> حتى إذا أُصيب سطح معين في حادث (مثل سطح الرؤية)، تتعطل تلك الوظيفة فقط وتبقى بقية الحواس والحركات سليمة.`
+            ],
+            qa: [
+              {
+                id: 'q-l5-s1-1',
+                q: `كم عدد الشقوق والفصوص في كل نصف كرة مخية؟`,
+                options: [
+                  `شقان و3 فصوص`,
+                  `3 شقوق (رولاندو، سيلفيوس، القائم) و4 فصوص (جبهي، جداري، صدغي، قفوي)`,
+                  `4 شقوق و6 فصوص`,
+                  `6 شقوق و4 سطوح فقط`
+                ],
+                correct: 1,
+                explain: `كل نصف كرة مخية به 3 شقوق (رولاندو، سيلفيوس، الشق القائم) تقسمه إلى 4 فصوص (جبهي، جداري، صدغي، قفوي).`
+              }
+            ]
+          },
+          {
+            id: 'l5-s2',
+            title: `السطوح الستة وتمارين الإصابات المتعاكسة`,
+            prose: `تضم القشرة المخية 6 سطوح رئيسية: <strong>5 سطوح للإحساس</strong> (سطح الرؤية، سطح السمع، سطح الشم، سطح الذوق، وسطحه الخامس <strong>سطح الإحساس العام</strong> لأحاسيس الجلد) + <strong>سطح الحركة</strong> للحركات الإرادية. ولا تنسَ مبدأ التحكم المتعاكس!`,
+            interactiveType: 'brain-injury-lab',
+            qa: [
+              {
+                id: 'q-l5-s2-1',
+                q: `أصيب شخص في حادث مرور في رأسه ففقد السمع بأذنه اليسرى. حدد بدقة مكان الإصابة:`,
+                options: [
+                  `نصف الكرة المخية الأيسر كاملاً`,
+                  `سطح السمع لنصف الكرة المخية الأيمن`,
+                  `سطح السمع لنصف الكرة المخية الأيسر`,
+                  `سطح الإحساس العام لنصف الكرة المخية الأيمن`
+                ],
+                correct: 1,
+                explain: `بسبب فقدان السمع نحدد «سطح السمع»، وبسبب الأذن اليسرى نعكس الجهة فنقول «نصف الكرة المخية الأيمن».`
+              },
+              {
+                id: 'q-l5-s2-2',
+                q: `أصيب شخص في دماغه فأصيب بشلل في نصف جسمه الأيمن (فقدان الحركات الإرادية). ما موضع الإصابة؟`,
+                options: [
+                  `سطح الحركة لنصف الكرة المخية الأيسر`,
+                  `سطح الحركة لنصف الكرة المخية الأيمن`,
+                  `النخاع الشوكي فقط`,
+                  `سطح الإحساس العام الأيسر`
+                ],
+                correct: 0,
+                explain: `الشلل هو فقدان الحركة الإرادية = إصابة سطح الحركة؛ ولأن الشلل في النصف الأيمن فالإصابة في نصف الكرة المخية الأيسر.`
+              }
+            ]
+          },
+          {
+            id: 'l5-s3',
+            title: `مسار الحركة الإرادية (تحت الرقبة vs في الوجه)`,
+            prose: `تبدأ كل حركة إرادية من <strong>سطح الحركة</strong> في المخ الذي يولد <strong>رسالة عصبية حركية</strong>، لكن مسارها يختلف حسب موقع العضلة:`,
+            bullets: [
+              `<strong>1. عضلات تحت الرقبة</strong> (كالكتابة باليد، المشي، القفز): سطح الحركة ← <strong>البصلة السيسائية</strong> ← <strong>النخاع الشوكي (يمرر الرسالة فقط دون ترجمة)</strong> ← ليف عصبي حركي ← العضلة (تتقلص).`,
+              `<strong>2. عضلات فوق الرقبة / الوجه</strong> (كالكلام بالشفتين، المضغ بعضلات الفك): سطح الحركة ← ليف عصبي حركي ← العضلة <strong>مباشرة</strong> (دون المرور بالبصلة السيسائية ولا بالنخاع الشوكي لقربها من المخ!).`
+            ],
+            qa: [
+              {
+                id: 'q-l5-s3-1',
+                q: `ما هو دور النخاع الشوكي أثناء قيامك بحركة الكتابة أو المشي الإرادية؟`,
+                options: [
+                  `يولد الرسالة العصبية الحركية`,
+                  `يمرر الرسالة العصبية الحركية نحو الليف العصبي الحركي فقط`,
+                  `يترجم الرسالة الحسية إلى حركية`,
+                  `لا يتدخل إطلاقاً في حركة اليدين والقدمين`
+                ],
+                correct: 1,
+                explain: `في الحركة الإرادية تحت الرقبة، يولد سطح الحركة الرسالة، أما البصلة السيسائية والنخاع الشوكي فيعملان كممر فقط نحو الليف الحركي.`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lesson-6',
+        shortNum: 'الدرس 06',
+        title: `الحس الشعوري والملخص الشامل`,
+        subtitle: `تعريف الإحساس الواعي، مسار أعضاء الوجه مقابل مسار أحاسيس الجلد، والمقارنة الحاسمة بين الأنشطة العصبية الثلاثة.`,
+        diagramType: 'three-activities',
+        sections: [
+          {
+            id: 'l6-s1',
+            title: `ما هو الحس الشعوري (الإحساس الواعي)؟`,
+            prose: `عبارات مثل: <strong>شممت، رأيت، سمعت، تذوقت، تحسست حرارة الماء أو البرودة أو الألم</strong> لا تمثل حركات إرادية ولا لاإرادية، بل هي نشاط عصبي ثالث يُسمى <strong>الحس الشعوري (الإحساس الواعي)</strong>.`,
+            bullets: [
+              `العضو الحسي (مثل الأذن أو العين أو الأنف) <strong>لا يدرك الإحساس بنفسه</strong>؛ فالمستقبلات الحسية داخله تولّد تيارات عصبية (رسائل حسية) فقط.`,
+              `تنتقل الرسالة العصبية الحسية عبر <strong>ليف عصبي حسي</strong> إلى <strong>السطح الحسي المختص</strong> في القشرة المخية، وهناك <strong>تُترجم</strong> لتصبح إحساساً واعياً بالصوت أو الرائحة أو الصورة أو المذاق.`
+            ],
+            qa: [
+              {
+                id: 'q-l6-s1-1',
+                q: `أثناء مشيك ناداك صديقك فعرفت صوته دون أن تلتفت. ما نوع النشاط العصبي ومن أدرك الصوت فعلياً؟`,
+                options: [
+                  `حركة لاإرادية — الأذن`,
+                  `حس شعوري (إحساس واعي) — سطح السمع في المخ`,
+                  `حركة إرادية — البصلة السيسائية`,
+                  `حس شعوري — النخاع الشوكي`
+                ],
+                correct: 1,
+                explain: `سماع الصوت ومعرفته نشاط «حس شعوري»؛ الأذن تولد رسالة عصبية حسية فقط، بينما يترجمها سطح السمع في المخ إلى إحساس بالصوت.`
+              }
+            ]
+          },
+          {
+            id: 'l6-s2',
+            title: `مسارا الحس الشعوري (الوجه مقابل الجلد)`,
+            prose: `مثل الحركة الإرادية، يختلف المسار حسب موقع المستقبل الحسي بالنسبة للرقبة:`,
+            bullets: [
+              `<strong>أعضاء الوجه (الرؤية، السمع، الشم، الذوق):</strong> تنبيه فعال ← مستقبل حسي ← ليف عصبي حسي (ناقل حسي) ← <strong>السطح المختص مباشرة</strong> (سطح الرؤية / السمع / الشم / الذوق) [مركز عصبي].`,
+              `<strong>أحاسيس الجلد (حرارة، برودة، ضغط، لمس، ألم، حركة الشعر):</strong> تنبيه فعال ← مستقبل حسي في الجلد ← ليف عصبي حسي ← <strong>النخاع الشوكي</strong> ← <strong>البصلة السيسائية</strong> ← <strong>سطح الإحساس العام</strong> [مركز عصبي].`
+            ],
+            qa: [
+              {
+                id: 'q-l6-s2-1',
+                q: `وضعت يدك في ماء دافئ وتعرفت على درجة حرارته (تحسست حرارة الماء). ما هو المسار الصحيح؟`,
+                options: [
+                  `جسيم روفيني ← ليف حسي ← النخاع الشوكي ← البصلة السيسائية ← سطح الإحساس العام`,
+                  `جسيم روفيني ← ليف حسي ← النخاع الشوكي ← ليف حركي ← عضلة اليد`,
+                  `سطح الحركة ← بصلة ← نخاع ← ليف حركي ← عضلة`,
+                  `جسيم كراوز ← سطح الرؤية مباشرة`
+                ],
+                correct: 0,
+                explain: `بما أنك تحسست الحرارة دون سحب اليد فهذا «حس شعوري» جلدي؛ يمر عبر النخاع الشوكي والبصلة السيسائية ليصل إلى سطح الإحساس العام.`
+              }
+            ]
+          },
+          {
+            id: 'l6-s3',
+            title: `المقارنة الذهبية: سيناريو إناء الماء الساخن`,
+            prose: `للتفريق التام بين الأنشطة العصبية الثلاثة، لاحظ الفرق في الأفعال الثلاثة التالية حول نفس الإناء:`,
+            table: {
+              headers: [`الفعل في الجملة`, `نوع النشاط العصبي`, `المركز العصبي المتدخّل`, `المسار المختصر`],
+              rows: [
+                [`مددتُ يدي نحو الإناء`, `حركة إرادية`, `سطح الحركة (المخ)`, `سطح الحركة ← بصلة ← نخاع ← ليف حركي ← عضلة اليد`],
+                [`تحسستُ حرارة الماء الدافئ`, `حس شعوري`, `سطح الإحساس العام (المخ)`, `مستقبل روفيني ← ليف حسي ← نخاع ← بصلة ← سطح الإحساس العام`],
+                [`لمستُ ماءً حاراً جداً فسحبتُ يدي بسرعة`, `حركة لاإرادية`, `النخاع الشوكي`, `مستقبل روفيني ← ليف حسي (جابذ) ← النخاع الشوكي ← ليف حركي (نابذ) ← عضلة اليد`]
+              ]
+            },
+            qa: [
+              {
+                id: 'q-l6-s3-1',
+                q: `لماذا لا تصعد الرسالة العصبية إلى المخ عند سحب اليد لاإرادياً من جسم حار جداً؟`,
+                options: [
+                  `لأن العصب الوركي مقطوع`,
+                  `لأن النخاع الشوكي يعالجها فوراً ويحولها إلى حركية لسرعة الحماية قبل احتراق اليد`,
+                  `لأن المخ لا يحتوي على سطح إحساس`,
+                  `لأن المستقبلات تتخدر بالحرارة`
+                ],
+                correct: 1,
+                explain: `لو انتظرت الرسالة الصعود إلى المخ والعودة لاستغرقت وقتاً أطول؛ لذلك يتدخل النخاع الشوكي فوراً كمركز للمنعكس لحماية اليد.`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lesson-7',
+        shortNum: 'المخبر 07',
+        title: `تجارب الضفدع الشوكي (تطبيقات البيام)`,
+        subtitle: `تعريف الضفدع الشوكي، تراكيز الحمض، التخدير بالإيثر، قطع العصب الوركي وتنبيه النهايتين، ومنهجية التعليل النموذجي.`,
+        diagramType: 'frog-lab',
+        sections: [
+          {
+            id: 'l7-s1',
+            title: `ما هو الضفدع الشوكي؟ وما الأنشطة التي يقوم بها؟`,
+            prose: `<strong>الضفدع الشوكي</strong> هو ضفدع مخرب المخ (الدماغ) وسليم النخاع الشوكي؛ سُمي شوكياً لأن النخاع الشوكي هو المركز العصبي الوحيد الذي بقي سليماً لديه.`,
+            bullets: [
+              `<strong>الحركات الإرادية:</strong> <strong>لا يقوم بها</strong> — التعليل المنهجي: لأن مخه مخرب وهو يحتوي على <strong>سطح الحركة</strong> (المركز العصبي للأفعال الإرادية الذي يولد الرسالة الحركية)، وتخريبه يؤدي لتوقف توليد الرسائل العصبية الحركية الإرادية.`,
+              `<strong>الحركات اللاإرادية:</strong> <strong>يقوم بها</strong> — التعليل المنهجي: لأن <strong>النخاع الشوكي</strong> سليم، وهو المركز العصبي للأفعال اللاإرادية الذي يستقبل الرسالة الحسية ويترجمها ويحولها إلى حركية.`
+            ],
+            qa: [
+              {
+                id: 'q-l7-s1-1',
+                q: `هل يقوم الضفدع الشوكي بسحب رجله عند وخزها أو غمرها في حمض مخفف؟ ولماذا؟`,
+                options: [
+                  `لا، لأن مخه مخرب`,
+                  `نعم، لأن سحب الرجل حركة لاإرادية والنخاع الشوكي المسؤول عنها سليم`,
+                  `لا، لأن العصب الوركي مقطوع دائماً`,
+                  `نعم، لأن سطح الحركة يأمره بذلك`
+                ],
+                correct: 1,
+                explain: `سحب الرجل عند التنبيه الفعال فعل لاإرادي يتحكم فيه النخاع الشوكي السليم لدى الضفدع الشوكي.`
+              }
+            ]
+          },
+          {
+            id: 'l7-s2',
+            title: `تجارب الحمض، التخدير بالإيثر، وتخريب النخاع أو العضلة`,
+            prose: `إليك خلاصة التجارب المدرسية وتفسيراتها الدقيقة حسب منهجية التصحيح في شهادة التعليم المتوسط:`,
+            bullets: [
+              `<strong>زيادة تركيز الحمض (<bdi dir="ltr">0.01</bdi> ← <bdi dir="ltr">0.02</bdi> ← <bdi dir="ltr">0.04</bdi>):</strong> عند <bdi dir="ltr">0.01</bdi> يسحب الطرف الأيمن فقط؛ عند <bdi dir="ltr">0.02</bdi> يسحب الطرفين الخلفيين؛ عند <bdi dir="ltr">0.04</bdi> يسحب الأطراف الأربعة. <strong>الاستنتاج:</strong> كلما زادت شدة التنبيه الفعال، زاد عدد الرسائل العصبية وزادت سعة الاستجابة.`,
+              `<strong>غمر القدم في مخدر الإيثر:</strong> لا يستجيب، لأن الإيثر <strong>خدر المستقبلات الحسية</strong> المسؤولة عن استقبال التنبيهات الفعالة وتوليد الرسائل الحسية، فتوقف توليدها.`,
+              `<strong>تخريب النخاع الشوكي:</strong> لا يستجيب، لأن النخاع الشوكي هو المركز العصبي اللاإرادي وتخريبه يوقف استقبال الرسائل الحسية وترجمتها وتحويلها إلى حركية.`,
+              `<strong>قطع العضلة:</strong> لا يستجيب، لأن العضلة عضو منفذ للأوامر العصبية وقطعها يوقف تنفيذ الأوامر بالتقلص.`
+            ],
+            qa: [
+              {
+                id: 'q-l7-s2-1',
+                q: `ماذا نستنتج عند انتقال استجابة الضفدع من طرف واحد (0.01) إلى طرفين (0.02) ثم أربعة أطراف (0.04)؟`,
+                options: [
+                  `العصب الوركي عصب حسي فقط`,
+                  `كلما زادت شدة التنبيه الفعال زاد عدد الرسائل العصبية وزادت سعة الاستجابة`,
+                  `الإيثر ينشط المستقبلات الحسية`,
+                  `النخاع الشوكي لا يوزع الرسائل العصبية`
+                ],
+                correct: 1,
+                explain: `تزايد شدة التنبيه الفعال يولّد عدداً أكبر من الرسائل العصبية التي يوزعها النخاع الشوكي، فتزداد سعة الاستجابة.`
+              }
+            ]
+          },
+          {
+            id: 'l7-s3',
+            title: `تجربة قطع العصب الوركي وتنبيه النهايتين`,
+            prose: `يُعد العصب الوركي (عصب الفخذ) أصعب تجربة في المقطع، وتصبح سهلة جداً بفهم النهايتين:`,
+            bullets: [
+              `<strong>بعد قطع العصب الوركي الأيمن</strong> نحصل على: <strong>نهاية مركزية</strong> (متصلة بالنخاع الشوكي) و<strong>نهاية محيطية</strong> (متصلة بالعضلة).`,
+              `<strong>تنبيه النهاية المركزية بالتيار الكهربائي:</strong> تتحرك <strong>القدم اليسرى المعاكسة</strong>! دليل أن العصب الوركي يحتوي على <strong>ألياف عصبية حسية</strong> نقلت التنبيه بالاتجاه <strong>الجابذ</strong> نحو النخاع ومنه إلى الرجل اليسرى.`,
+              `<strong>تنبيه النهاية المحيطية بالتيار الكهربائي:</strong> تتحرك <strong>القدم اليمنى نفسها</strong>! دليل أن العصب الوركي يحتوي على <strong>ألياف عصبية حركية</strong> نقلت التنبيه بالاتجاه <strong>النابذ</strong> نحو العضلة اليمنى.`,
+              `<strong>الاستنتاج الذهبي:</strong> العصب الوركي <strong>عصب مختلط</strong> يحتوي على ألياف عصبية حسية (اتجاه جابذ) وألياف عصبية حركية (اتجاه نابذ).`
+            ],
+            qa: [
+              {
+                id: 'q-l7-s3-1',
+                q: `عند قطع العصب الوركي الأيمن وتنبيه النهاية المحيطية المتصلة بالعضلة، ماذا يحدث وماذا نستنتج؟`,
+                options: [
+                  `تتحرك القدم اليسرى — وجود ألياف حسية فقط`,
+                  `تتحرك القدم اليمنى — العصب يحتوي على ألياف عصبية حركية تنقل بالاتجاه النابذ`,
+                  `لا تتحرك أي قدم — العصب مختلط`,
+                  `يتجدد العصب فوراً`
+                ],
+                correct: 1,
+                explain: `تنبيه النهاية المحيطية يرسل السيالة عبر الألياف الحركية بالاتجاه النابذ مباشرة نحو عضلة القدم اليمنى فتتقلص وتتحرك.`
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Interactive Sense Classifier Items (Lesson 1 Section 1)
+    const SENSE_EXAMPLES = [
+      { sentence: `استيقظ أمين صباحاً على رنة هاتفه النقال.`, organ: `الأذن`, sense: `السمع`, stimulus: `الصوت` },
+      { sentence: `عدّلت منال درجة حرارة الماء قبل الاستحمام.`, organ: `الجلد`, sense: `اللمس / الإحساس بالحرارة`, stimulus: `الماء (حرارة الماء)` },
+      { sentence: `تذوّقت مايا تفاحة زميلتها داليا.`, organ: `اللسان`, sense: `التذوق`, stimulus: `نكهة / طعم التفاح` },
+      { sentence: `انتظرت إيناس ظهور الضوء الأخضر لعبور الطريق.`, organ: `العين`, sense: `الرؤية`, stimulus: `الضوء` },
+      { sentence: `أهدت إيمان باقة ورد لوالدتها فاستحسنت رائحتها.`, organ: `الأنف`, sense: `الشم`, stimulus: `الرائحة` }
+    ];
+
+    // Skin Diagram Hotspots
+    const SKIN_HOTSPOTS = [
+      { id: 'epidermis', label: `البشرة`, role: `الطبقة الخارجية للجلد`, detail: `تحتوي على مسامات يخرج منها العرق ومنافذ يخرج منها الشعر.` },
+      { id: 'dermis', label: `الأدمة`, role: `الطبقة الوسطى (الأهم)`, detail: `تحتوي على السبعة أنواع من المستقبلات الحسية والألياف العصبية.` },
+      { id: 'hypodermis', label: `تحت الأدمة`, role: `طبقة النسيج الدهني`, detail: `تحتوي على خلايا دهنية تخزن فائض المغذيات بعد امتلاء الكبد والعضلات.` },
+      { id: 'meissner', label: `جسيم مسنر`, role: `مستقبل حسي خاص باللمس`, detail: `شكله هرمي بداخله خط متعرج، يقع في الأدمة العليا.` },
+      { id: 'ruffini', label: `جسيم روفيني`, role: `مستقبل حسي خاص بالحرارة`, detail: `شكله يشبه القلب؛ يتنبه عند ملامسة الأجسام الساخنة.` },
+      { id: 'krause', label: `جسيم كراوز`, role: `مستقبل حسي خاص بالبرودة`, detail: `دائري بداخله فروع تشبه السلطة؛ يتنبه بالبرودة.` },
+      { id: 'pacini', label: `جسيم باصيني`, role: `مستقبل حسي خاص بالضغط الشديد`, detail: `دائري به دوائر متحدة المركز تشبه بصمة الإصبع.` },
+      { id: 'merkel', label: `أقراص ميركل`, role: `مستقبل حسي خاص بالضغط الخفيف`, detail: `تفرعات تنتهي بأقراص وتوجد بعيدة عن جريب الشعر.` },
+      { id: 'free-nerve', label: `نهايات عصبية حرة`, role: `مستقبل حسي خاص بالألم`, detail: `تفرعات شجرية بدون أقراص في نهايتها.` },
+      { id: 'hair-rec', label: `مستقبلات حركة الشعر`, role: `مستقبل حسي خاص بحركة الشعر`, detail: `تفرعات بأقراص ملتفة تحت جريب الشعر؛ تشعرك بتحرك شعرك دون لمس الجلد.` }
+    ];
+
+    // Brain Diagram Hotspots
+    const BRAIN_HOTSPOTS = [
+      { id: 'rolando', label: `شق رولاندو`, role: `شق يفصل الجبهي عن الجداري`, detail: `يفصل الفص الجبهي عن الفص الجداري في كل نصف كرة مخية (وليس اسمه رونالدو!).` },
+      { id: 'sylvius', label: `شق سيلفيوس`, role: `شق أفقي مائل`, detail: `يفصل الفص الصدغي السفلي عن الفصين الجبهي والجداري.` },
+      { id: 'perpendicular', label: `الشق القائم`, role: `شق خلفي`, detail: `يفصل الفص القفوي في الخلف عن الفصين الجداري والصدغي.` },
+      { id: 'frontal', label: `الفص الجبهي`, role: `الفص الأمامي للمخ`, detail: `يقع في مقدمة نصف الكرة المخية ويضم في خلفيته سطح الحركة.` },
+      { id: 'parietal', label: `الفص الجداري`, role: `الفص العلوي للمخ`, detail: `يقع خلف شق رولاندو ويضم سطح الإحساس العام.` },
+      { id: 'temporal', label: `الفص الصدغي`, role: `الفص السفلي للمخ`, detail: `يقع أسفل شق سيلفيوس ويضم سطح السمع.` },
+      { id: 'occipital', label: `الفص القفوي`, role: `الفص الخلفي للمخ`, detail: `يقع خلف الشق القائم ويضم سطح الرؤية.` },
+      { id: 'cerebellum', label: `المخيخ`, role: `يحدد الجهة الخلفية للمخ`, detail: `يقع في الخلف أسفل الفص القفوي؛ بفضله نعرف أن هذه نصف كرة مخية يسرى أو يمنى.` }
+    ];
+
+    // Brain Injury Simulator Cases
+    const BRAIN_INJURY_CASES = [
+      { id: 'case-1', symptom: `فقدان الرؤية بالعين اليمنى`, target: `سطح الرؤية في نصف الكرة المخية الأيسر (الفص القفوي الأيسر)` },
+      { id: 'case-2', symptom: `فقدان السمع بالأذن اليسرى`, target: `سطح السمع في نصف الكرة المخية الأيمن (الفص الصدغي الأيمن)` },
+      { id: 'case-3', symptom: `شلل النصف الأيسر من الجسم`, target: `سطح الحركة في نصف الكرة المخية الأيمن` },
+      { id: 'case-4', symptom: `فقدان الإحساس بالجلد في اليد اليمنى`, target: `سطح الإحساس العام في نصف الكرة المخية الأيسر` }
+    ];
+
+    // Pathway Simulator Scenarios
+    const PATHWAY_SCENARIOS = [
+      {
+        id: 'reflex',
+        label: `سحب اليد من ماء ساخن جداً (لاإرادية)`,
+        nodes: [`تنبيه حرارة شديدة`, `جسيم روفيني`, `ليف عصبي حسي (جابذ)`, `النخاع الشوكي (مركز عصبي يترجم ويحول)`, `ليف عصبي حركي (نابذ)`, `عضلة اليد (عضو منفذ يتقلص)`]
+      },
+      {
+        id: 'voluntary-body',
+        label: `مسك القلم والكتابة باليد (إرادية تحت الرقبة)`,
+        nodes: [`سطح الحركة (يولد رسالة حركية)`, `البصلة السيسائية (ممر)`, `النخاع الشوكي (ممر فقط)`, `ليف عصبي حركي`, `عضلات اليد والأصابع (تتقلص)`]
+      },
+      {
+        id: 'voluntary-face',
+        label: `التكلم بتحريك الشفتين (إرادية في الوجه)`,
+        nodes: [`سطح الحركة (يولد رسالة حركية)`, `ليف عصبي حركي مباشر (بلا بصلة ولا نخاع)`, `عضلات الشفتين (تتقلص)`]
+      },
+      {
+        id: 'sensory-skin',
+        label: `تحسس حرارة ماء دافئ (حس شعوري جلدي)`,
+        nodes: [`حرارة الماء`, `جسيم روفيني`, `ليف عصبي حسي`, `النخاع الشوكي (ممر)`, `البصلة السيسائية (ممر)`, `سطح الإحساس العام (يترجم لإحساس)`]
+      },
+      {
+        id: 'sensory-face',
+        label: `شم رائحة طعام شهي (حس شعوري في الوجه)`,
+        nodes: [`الرائحة (منبه)`, `مستقبلات الأنف الحسية`, `ليف عصبي حسي (مباشرة)`, `سطح الشم في المخ (يترجم لإحساس)`]
+      }
+    ];
+
+    // Frog Lab Interactive Experiments
+    const FROG_EXPERIMENTS = [
+      {
+        id: 'frog-acid-1',
+        btn: `1. حمض مخفف (0.01)`,
+        result: `يسحب الضفدع الشوكي طرفه الخلفي الأيمن فقط.`,
+        explanation: `التنبيه فعال وضعيف الشدة، فتتولد رسالة عصبية حسية واحدة يعالجها النخاع الشوكي ويردها عبر ليف حركي إلى نفس الطرف.`
+      },
+      {
+        id: 'frog-acid-2',
+        btn: `2. حمض متوسط (0.02)`,
+        result: `يسحب الضفدع الشوكي الطرفين الخلفيين معاً.`,
+        explanation: `بزيادة شدة التنبيه تتولد رسائل أكثر يوزعها النخاع الشوكي إلى الطرفين الخلفيين.`
+      },
+      {
+        id: 'frog-acid-3',
+        btn: `3. حمض قوي (0.04)`,
+        result: `يسحب الضفدع الشوكي الأطراف الأربعة (الخلفية والأمامية).`,
+        explanation: `كلما زادت شدة التنبيه الفعال زاد عدد الرسائل العصبية وزادت سعة الاستجابة.`
+      },
+      {
+        id: 'frog-ether',
+        btn: `4. تخدير القدم بالإيثر`,
+        result: `لا يستجيب الضفدع للتنبيه بالحمض ما دام مفعول التخدير قائماً.`,
+        explanation: `الإيثر يخدر المستقبلات الحسية المسؤولة عن استقبال التنبيهات الفعالة وتوليد الرسائل العصبية الحسية، فتوقف توليدها.`
+      },
+      {
+        id: 'frog-sciatic-central',
+        btn: `5. قطع الوركي + تنبيه النهاية المركزية`,
+        result: `تتحرك القدم اليسرى المعاكسة!`,
+        explanation: `دليل أن العصب الوركي يحتوي على ألياف عصبية حسية تنقل السيالة بالاتجاه الجابذ نحو النخاع الشوكي ومنه إلى الطرف الآخر.`
+      },
+      {
+        id: 'frog-sciatic-periph',
+        btn: `6. قطع الوركي + تنبيه النهاية المحيطية`,
+        result: `تتحرك القدم اليمنى نفسها!`,
+        explanation: `دليل أن العصب الوركي يحتوي على ألياف عصبية حركية تنقل السيالة بالاتجاه النابذ نحو عضلة الطرف الأيمن؛ إذن العصب الوركي عصب مختلط.`
+      },
+      {
+        id: 'frog-cord-cut',
+        btn: `7. تخريب النخاع الشوكي`,
+        result: `لا تحدث أي استجابة أبداً.`,
+        explanation: `النخاع الشوكي هو المركز العصبي للأفعال اللاإرادية، وتخريبه يوقف استقبال الرسائل الحسية وترجمتها وتحويلها إلى حركية.`
+      },
+      {
+        id: 'frog-muscle-cut',
+        btn: `8. قطع عضلة الطرف`,
+        result: `لا تستجيب القدم بالتقلص.`,
+        explanation: `العضلة عضو منفذ للأوامر العصبية تستجيب بالتقلص، وقطعها يوقف تنفيذ الأوامر العصبية.`
+      }
+    ];
+
+    // Comprehensive Q&A Bank (Flashcards + Quiz)
+    const QA_BANK = [
+      {
+        id: 'qb-1', lesson: 'lesson-1', cat: 'تعريف ومفاهيم',
+        q: `ما الفرق بين العضو الحسي والحاسة والمنبه؟`,
+        a: `العضو الحسي عضو ملموس في الجسم (العين، الأذن، الأنف، اللسان، الجلد). الحاسة غير ملموسة (الرؤية، السمع، الشم، التذوق، اللمس/أحاسيس الجلد). المنبه هو المثير الخارجي للعضو (الضوء، الصوت، الرائحة، النكهة، الحرارة...).`,
+        options: [
+          `العضو الحسي غير ملموس والحاسة ملموسة`,
+          `العضو الحسي ملموس، الحاسة غير ملموسة، والمنبه هو المثير الذي ينبه العضو`,
+          `المنبه هو نفسه الحاسة دائماً`,
+          `الضوء هو عضو حسي والعين هي المنبه`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-2', lesson: 'lesson-1', cat: 'الجلد والمستقبلات',
+        q: `ما هي طبقات الجلد الثلاث؟ وأين تتواجد المستقبلات الحسية؟`,
+        a: `البشرة (بها مسامات العرق ومنافذ الشعر)، الأدمة (الطبقة الوسطى وفيها المستقبلات الحسية السبعة)، وتحت الأدمة (بها النسيج الدهني لتخزين فائض المغذيات).`,
+        options: [
+          `البشرة والأدمة وتحت الأدمة — وتتواجد المستقبلات في الأدمة`,
+          `البشرة والسحايا والجمجمة — وتتواجد المستقبلات في البشرة`,
+          `الأدمة والعمود الفقري — وتتواجد في تحت الأدمة`,
+          `البشرة والأدمة فقط — وتتواجد في العصب`
+        ],
+        correct: 0
+      },
+      {
+        id: 'qb-3', lesson: 'lesson-1', cat: 'الجلد والمستقبلات',
+        q: `اذكر دور كل من: جسيم روفيني، جسيم كراوز، جسيم باصيني، أقراص ميركل، جسيم مسنر.`,
+        a: `روفيني: مستقبل حسي خاص بالحرارة. كراوز: خاص بالبرودة. باصيني: خاص بالضغط الشديد. ميركل: خاص بالضغط الخفيف. مسنر: خاص باللمس. (وكلها تتميز بخاصية النوعية).`,
+        options: [
+          `روفيني للبرودة وكراوز للحرارة`,
+          `روفيني للحرارة، كراوز للبرودة، باصيني للضغط الشديد، ميركل للضغط الخفيف، مسنر للمس`,
+          `باصيني للألم ومسنر لحركة الشعر`,
+          `جميعها تستقبل جميع المنبهات معاً`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-4', lesson: 'lesson-2', cat: 'الجهاز العصبي',
+        q: `ما الفرق بين النخاع الشوكي والعمود الفقري، وبين الأعصاب القحفية والأعصاب الشوكية؟`,
+        a: `العمود الفقري عظام (فقرات مجوفة) من الهيكل العظمي يحمي النخاع الشوكي اللين. الأعصاب القحفية تخرج من الدماغ، أما الأعصاب الشوكية فتخرج من النخاع الشوكي.`,
+        options: [
+          `النخاع الشوكي عظم والعمود الفقري لحم`,
+          `العمود الفقري فقرات عظمية تحمي النخاع الشوكي اللحمي؛ القحفية تخرج من الدماغ والشوكية من النخاع`,
+          `الأعصاب القحفية تخرج من النخاع الشوكي`,
+          `لا يوجد فرق بين النخاع الشوكي والعمود الفقري`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-5', lesson: 'lesson-2', cat: 'مقارنة',
+        q: `كيف تترتب المادتان الرمادية والبيضاء في المخ مقابل النخاع الشوكي؟`,
+        a: `توضعهما متعاكس: في المخ تكون المادة الرمادية محيطية (القشرة المخية) والبيضاء مركزية؛ بينما في النخاع الشوكي تكون المادة الرمادية مركزية بشكل حرف H والبيضاء محيطية.`,
+        options: [
+          `في المخ: رمادية محيطية وبيضاء مركزية — وفي النخاع: رمادية مركزية بشكل H وبيضاء محيطية`,
+          `في كليهما الرمادية محيطية والبيضاء مركزية`,
+          `في المخ البيضاء محيطية فقط`,
+          `النخاع الشوكي لا يحتوي على مادة بيضاء`
+        ],
+        correct: 0
+      },
+      {
+        id: 'qb-6', lesson: 'lesson-2', cat: 'الجهاز العصبي',
+        q: `ما الطبقات التي تحمي المخ من الخارج إلى الداخل؟ وما دور السحايا؟`,
+        a: `فروة الرأس ← الجمجمة ← السحايا (3 أغشية) ← المخ. ودور السحايا حماية المخ من الصدمات الخفيفة وتغذيته بالأكسجين والمغذيات.`,
+        options: [
+          `الجمجمة ← فروة الرأس ← النخاع`,
+          `فروة الرأس ← الجمجمة ← السحايا (تحمي المخ من الصدمات وتغذيه) ← المخ`,
+          `السحايا ← البشرة ← الجمجمة`,
+          `العمود الفقري ← السحايا ← المخيخ`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-7', lesson: 'lesson-3', cat: 'الحركة اللاإرادية',
+        q: `لماذا لا نسمي السيالة العصبية «كهرباء» في ورقة الامتحان؟ وما هما نوعاها واتجاهاها؟`,
+        a: `لأن كلمة كهرباء مصطلح غير علمي هنا، بل نسميها «رسالة عصبية» (أو سيالة عصبية). وهي: حسية ينقلها ليف حسي بالاتجاه الجابذ نحو النخاع، وحركية ينقلها ليف حركي بالاتجاه النابذ نحو العضلة.`,
+        options: [
+          `نسميها رسالة عصبية؛ الحسية بالاتجاه الجابذ والحركية بالاتجاه النابذ`,
+          `نسميها تياراً منزلياً والحسية بالاتجاه النابذ`,
+          `الرسالة الحركية تتجه من المستقبل إلى النخاع`,
+          `لا يوجد اتجاه محدد للرسالة العصبية`
+        ],
+        correct: 0
+      },
+      {
+        id: 'qb-8', lesson: 'lesson-4', cat: 'العصبون والنخاع',
+        q: `أين تقع الأجسام الخلوية الحسية وأين تقع الأجسام الخلوية الحركية؟ وما دور غمد النخاعين؟`,
+        a: `الأجسام الخلوية الحسية تقع في العقدة الشوكية (على الجذر الخلفي)، والحركية النجمية في المادة الرمادية للنخاع. وغمد النخاعين يغلف المحور الأسطواني ليعزله كهربائياً عن الألياف المجاورة.`,
+        options: [
+          `الحسية في الجذر الأمامي والحركية في البشرة`,
+          `الحسية في العقدة الشوكية والحركية في المادة الرمادية للنخاع؛ وغمد النخاعين عازل كهربائي للمحور`,
+          `كلاهما في المادة البيضاء`,
+          `غمد النخاعين يولد الرسائل الحسية`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-9', lesson: 'lesson-4', cat: 'العصبون والنخاع',
+        q: `ما الفرق بين العصب والعصبون؟ وماذا يحدث عند قطع العصبون؟`,
+        a: `العصبون هو الخلية العصبية (جسم خلوي + ليف عصبي + تفرعات نهائية). أما العصب فحزم ألياف عصبية يفصلها نسيج ضام وأوعية دموية. وعند القطع يتجدد الجزء المتصل بالنواة ويستحيل (يضمحل) الجزء المنفصل عنها.`,
+        options: [
+          `العصب خلية واحدة والعصبون مجموعة حزم`,
+          `العصبون خلية عصبية والعصب حزم ألياف عصبية؛ وبعد القطع يتجدد الجزء ذو النواة ويستحيل الفاقد لها`,
+          `كلا الجزأين المقطوعين يتجددان`,
+          `كلا الجزأين يستحيلان ولا يتجدد أي جزء`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-10', lesson: 'lesson-5', cat: 'المخ والحركة الإرادية',
+        q: `سقط شخص وأصيب في مخه ففقد الرؤية بعينه اليمنى وشُلّت يده اليسرى. أين تقع الإصابتان؟`,
+        a: `فقدان الرؤية بالعين اليمنى: إصابة سطح الرؤية في نصف الكرة المخية الأيسر (الفص القفوي الأيسر). شلل اليد اليسرى: إصابة سطح الحركة في نصف الكرة المخية الأيمن.`,
+        options: [
+          `سطح الرؤية الأيمن وسطح الحركة الأيسر`,
+          `سطح الرؤية في نصف الكرة الأيسر وسطح الحركة في نصف الكرة الأيمن`,
+          `النخاع الشوكي والمخيخ`,
+          `سطح الإحساس العام الأيمن فقط`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-11', lesson: 'lesson-5', cat: 'المخ والحركة الإرادية',
+        q: `ما الفرق بين مسار الحركة الإرادية في اليد (المشي/الكتابة) ومسارها في عضلات الوجه (الكلام/المضغ)؟`,
+        a: `تحت الرقبة (اليد/القدم): سطح الحركة ← البصلة السيسائية ← النخاع الشوكي ← ليف حركي ← العضلة. أما في الوجه: سطح الحركة ← ليف حركي ← العضلة مباشرة دون المرور بالبصلة والنخاع.`,
+        options: [
+          `كلاهما يمران بالضرورة بالنخاع الشوكي`,
+          `تحت الرقبة تمر بالبصلة والنخاع الشوكي، أما في الوجه فتنتقل من سطح الحركة عبر ليف حركي للعضلة مباشرة`,
+          `في الوجه يبدأ الأمر من النخاع الشوكي`,
+          `في اليد لا يتدخل سطح الحركة`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-12', lesson: 'lesson-6', cat: 'الحس الشعوري',
+        q: `لماذا نعرف أن رائحةً ما هي رائحة طعام نحبه رغم أن الأنف يولد تيارات عصبية فقط؟`,
+        a: `لأن المستقبلات الحسية في الأنف تولد رسالة عصبية حسية ينقلها ليف حسي إلى «سطح الشم» في المخ، وهو الذي يترجمها ويحللها إلى إحساس واعٍ بالرائحة.`,
+        options: [
+          `لأن الأنف يحتوي على سطح الحركة`,
+          `لأن سطح الشم في المخ هو الذي يستقبل الرسالة الحسية ويترجمها إلى إحساس واعٍ`,
+          `لأن النخاع الشوكي يشم الروائح`,
+          `لأن الرائحة تتحول إلى ليف حركي`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-13', lesson: 'lesson-7', cat: 'تجارب الضفدع الشوكي',
+        q: `في تجربة الضفدع الشوكي، لماذا نستنتج أن العصب الوركي «عصب مختلط»؟`,
+        a: `لأنه عند قطعه وتنبيه النهاية المركزية تتحرك القدم المعاكسة (وجود ألياف حسية جابذة)، وعند تنبيه النهاية المحيطية تتحرك نفس القدم (وجود ألياف حركية نابذة).`,
+        options: [
+          `لأنه متصل بالجمجمة والعمود الفقري`,
+          `لأن تنبيه نهايته المركزية يحرك الطرف المعاكس (ألياف حسية) وتنبيه المحيطية يحرك نفس الطرف (ألياف حركية)`,
+          `لأنه يتخدر بالإيثر فقط`,
+          `لأنه يحتوي على مستقبلات باصيني وروفيني داخله`
+        ],
+        correct: 1
+      },
+      {
+        id: 'qb-14', lesson: 'lesson-7', cat: 'منهجية البيام',
+        q: `ما هي القاعدة الذهبية للإجابة عن أسئلة القطع أو التخريب أو التخدير أو الإصابة في الشهادة؟`,
+        a: `تتكون الإجابة النموذجية من ثلاث خطوات: 1. ذكر العضو المصاب/المقطوع. 2. ذكر دوره الوظيفي. 3. نفي دوره (فقدان الوظيفة الناتجة عن ذلك).`,
+        options: [
+          `الاكتفاء بكلمة نعم أو لا فقط`,
+          `ذكر العضو + ذكر دوره + نفي دوره بالنتيجة المترتبة`,
+          `رسم الخلية العصبية فقط`,
+          `ذكر الفصوص الأربعة دون تعليل`
+        ],
+        correct: 1
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE (persisted via window.notebookAppApi)
+    // =========================================================================
+    const APP_STATE = {
+      activeWindow: 'lesson-1',
+      openSections: { 'l1-s1': true },
+      masteredSections: {},
+      answeredSectionQuiz: {},   // { qId: { selected: number, correct: boolean } }
+      selectedSkinPart: 'ruffini',
+      selectedBrainPart: 'rolando',
+      selectedPathway: 'reflex',
+      pathwayStep: 0,
+      selectedInjury: 'case-1',
+      selectedSenseIdx: 0,
+      showSenseAnswer: false,
+      selectedFrogExp: 'frog-acid-1',
+      qaMode: 'flashcards',      // 'flashcards' | 'quiz'
+      qaFilterLesson: 'all',
+      qaFilterCat: 'all',
+      qaSearch: '',
+      revealedFlashcards: {},
+      starredQuestions: {},
+      masteredQuestions: {},
+      answeredBankQuiz: {},      // { qId: { selected: number, correct: boolean } }
+      cleanFontMode: false,
+      notes: ''
+    };
+
+    const TOTAL_SECTIONS = LESSONS.reduce((acc, l) => acc + l.sections.length, 0);
+
+    const LOCAL_KEY = 'osama-blackboard-neural-v1';
+
+    async function persistState() {
+      const indicator = document.getElementById('save-indicator');
+      try {
+        let saved = false;
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(APP_STATE);
+          saved = true;
+        }
+        try {
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(APP_STATE));
+          saved = true;
+        } catch (e) { /* التخزين المحلي غير متاح */ }
+        if (indicator) indicator.textContent = saved ? `تم حفظ تقدم أسامة ✓` : `تعذر الحفظ التلقائي — استخدم «تصدير الملخص»`;
+      } catch (err) {
+        if (indicator) indicator.textContent = `تعذر الحفظ التلقائي`;
+      }
+      updateKpis();
+    }
+
+    function computeMasteryStats() {
+      const masteredCount = Object.keys(APP_STATE.masteredSections).filter((k) => APP_STATE.masteredSections[k]).length;
+      const allQuizEntries = [
+        ...Object.values(APP_STATE.answeredSectionQuiz),
+        ...Object.values(APP_STATE.answeredBankQuiz)
+      ];
+      const answeredTotal = allQuizEntries.length;
+      const correctTotal = allQuizEntries.filter((e) => e && e.correct).length;
+      const pct = answeredTotal > 0 ? Math.round((correctTotal / answeredTotal) * 100) : 0;
+      const stars = masteredCount * 10 + correctTotal * 5 + Object.keys(APP_STATE.masteredQuestions).filter((k) => APP_STATE.masteredQuestions[k]).length * 3;
+      return { masteredCount, answeredTotal, correctTotal, pct, stars };
+    }
+
+    function updateKpis() {
+      const stats = computeMasteryStats();
+      const kpiSec = document.getElementById('kpi-sections');
+      const kpiQuiz = document.getElementById('kpi-quiz');
+      const kpiStars = document.getElementById('kpi-stars');
+      if (kpiSec) kpiSec.textContent = `${stats.masteredCount}/${TOTAL_SECTIONS}`;
+      if (kpiQuiz) kpiQuiz.textContent = `${stats.pct}%`;
+      if (kpiStars) kpiStars.textContent = `${stats.stars}`;
+    }
+
+    // =========================================================================
+    // NAVIGATION DOCK RENDERING
+    // =========================================================================
+    function renderDock() {
+      const dock = document.getElementById('windows-dock');
+      if (!dock) return;
+
+      const lessonButtons = LESSONS.map((lesson) => {
+        const doneCount = lesson.sections.filter((s) => APP_STATE.masteredSections[s.id]).length;
+        const isActive = APP_STATE.activeWindow === lesson.id;
+        return `
+          <button type="button" class="window-tab ${isActive ? 'is-active' : ''}" onclick="switchWindow('${lesson.id}')" aria-pressed="${isActive ? 'true' : 'false'}">
+            <span class="tab-num">
+              <span>${lesson.shortNum}</span>
+              <span class="tab-progress-dot"><bdi dir="ltr">${doneCount}/${lesson.sections.length}</bdi></span>
+            </span>
+            <span class="tab-title">${lesson.title}</span>
+          </button>
+        `;
+      }).join('');
+
+      const qaActive = APP_STATE.activeWindow === 'qa-bank';
+      const qaMastered = Object.keys(APP_STATE.masteredQuestions).filter((k) => APP_STATE.masteredQuestions[k]).length;
+      const qaTab = `
+        <button type="button" class="window-tab is-qa-tab ${qaActive ? 'is-active' : ''}" onclick="switchWindow('qa-bank')" aria-pressed="${qaActive ? 'true' : 'false'}">
+          <span class="tab-num">
+            <span>نافذة خاصة</span>
+            <span class="tab-progress-dot"><bdi dir="ltr">${qaMastered}/${QA_BANK.length}</bdi></span>
+          </span>
+          <span class="tab-title">الأسئلة والأجوبة والاختبار</span>
+        </button>
+      `;
+
+      dock.innerHTML = lessonButtons + qaTab;
+    }
+
+    // =========================================================================
+    // INTERACTIVE CHALKBOARD DIAGRAMS (SVG + Inspector)
+    // =========================================================================
+    function renderLessonDiagram(lesson) {
+      if (lesson.diagramType === 'skin') {
+        const current = SKIN_HOTSPOTS.find((h) => h.id === APP_STATE.selectedSkinPart) || SKIN_HOTSPOTS[0];
+        const pills = SKIN_HOTSPOTS.map((h) => `
+          <button type="button" class="hotspot-pill ${h.id === current.id ? 'is-active' : ''}" onclick="selectSkinPart('${h.id}')">${h.label}</button>
+        `).join('');
+
+        return `
+          <section class="diagram-well" aria-label="الرسم التخطيطي التفاعلي للجلد">
+            <div class="diagram-header">
+              <h3 class="diagram-title">مختبر السبورة: مقطع مجهري في الجلد والمستقبلات السبعة (اضغط للاستكشاف)</h3>
+            </div>
+            <div class="diagram-grid">
+              <div class="svg-stage">
+                <svg viewBox="0 0 420 270" role="img" aria-label="رسم تخطيطي لطبقات الجلد والمستقبلات الحسية">
+                  <!-- Epidermis -->
+                  <rect x="20" y="34" width="380" height="42" rx="4" class="chalk-yellow-fill chalk-hotspot ${current.id === 'epidermis' ? 'is-selected' : ''}" onclick="selectSkinPart('epidermis')" />
+                  <text x="388" y="59" text-anchor="end" class="chalk-text">البشرة</text>
+                  <!-- Sweat pore -->
+                  <path d="M 110 34 L 110 120" class="chalk-cyan" />
+                  <circle cx="110" cy="34" r="3" class="chalk-cyan-fill" />
+                  <!-- Hair shaft and follicle -->
+                  <path d="M 295 8 Q 302 65 298 150" class="chalk-stroke" />
+                  <path d="M 288 76 Q 298 165 308 76" class="chalk-stroke-thin" />
+                  <!-- Dermis -->
+                  <rect x="20" y="76" width="380" height="122" rx="4" class="chalk-fill-dim chalk-hotspot ${current.id === 'dermis' ? 'is-selected' : ''}" onclick="selectSkinPart('dermis')" />
+                  <text x="388" y="100" text-anchor="end" class="chalk-text">الأدمة</text>
+                  <!-- Hypodermis -->
+                  <rect x="20" y="198" width="380" height="54" rx="4" class="chalk-mint-fill chalk-hotspot ${current.id === 'hypodermis' ? 'is-selected' : ''}" onclick="selectSkinPart('hypodermis')" />
+                  <text x="388" y="229" text-anchor="end" class="chalk-text">تحت الأدمة (نسيج دهني)</text>
+                  <!-- Receptors inside Dermis -->
+                  <g class="chalk-hotspot ${current.id === 'meissner' ? 'is-selected' : ''}" onclick="selectSkinPart('meissner')">
+                    <polygon points="62,88 50,116 74,116" class="chalk-cyan-fill" />
+                    <path d="M 57 110 L 66 104 L 59 98 L 64 93" class="chalk-stroke" />
+                    <text x="62" y="131" text-anchor="middle" class="chalk-text-sm">مسنر</text>
+                  </g>
+                  <g class="chalk-hotspot ${current.id === 'merkel' ? 'is-selected' : ''}" onclick="selectSkinPart('merkel')">
+                    <path d="M 145 140 L 145 100 M 145 112 L 132 96 M 145 112 L 158 96" class="chalk-stroke" />
+                    <circle cx="132" cy="94" r="4" class="chalk-yellow-fill" />
+                    <circle cx="145" cy="98" r="4" class="chalk-yellow-fill" />
+                    <circle cx="158" cy="94" r="4" class="chalk-yellow-fill" />
+                    <text x="145" y="155" text-anchor="middle" class="chalk-text-sm">ميركل</text>
+                  </g>
+                  <g class="chalk-hotspot ${current.id === 'free-nerve' ? 'is-selected' : ''}" onclick="selectSkinPart('free-nerve')">
+                    <path d="M 196 155 L 196 112 M 196 128 L 184 106 M 196 124 L 210 106" class="chalk-coral" />
+                    <text x="196" y="170" text-anchor="middle" class="chalk-text-sm">نهايات حرة</text>
+                  </g>
+                  <g class="chalk-hotspot ${current.id === 'ruffini' ? 'is-selected' : ''}" onclick="selectSkinPart('ruffini')">
+                    <path d="M 244 136 C 232 124 234 108 244 116 C 254 108 256 124 244 136 Z" class="chalk-coral-fill" />
+                    <text x="244" y="152" text-anchor="middle" class="chalk-text-sm">روفيني</text>
+                  </g>
+                  <g class="chalk-hotspot ${current.id === 'krause' ? 'is-selected' : ''}" onclick="selectSkinPart('krause')">
+                    <circle cx="96" cy="166" r="14" class="chalk-cyan-fill" />
+                    <path d="M 90 164 Q 96 156 102 164 M 90 170 L 102 168" class="chalk-stroke" />
+                    <text x="96" y="191" text-anchor="middle" class="chalk-text-sm">كراوز</text>
+                  </g>
+                  <g class="chalk-hotspot ${current.id === 'pacini' ? 'is-selected' : ''}" onclick="selectSkinPart('pacini')">
+                    <circle cx="204" cy="182" r="14" class="chalk-yellow-fill" />
+                    <circle cx="204" cy="182" r="9" class="chalk-stroke-thin" />
+                    <circle cx="204" cy="182" r="4" class="chalk-stroke" />
+                    <text x="238" y="186" class="chalk-text-sm">باصيني</text>
+                  </g>
+                  <g class="chalk-hotspot ${current.id === 'hair-rec' ? 'is-selected' : ''}" onclick="selectSkinPart('hair-rec')">
+                    <path d="M 284 150 L 312 150 M 284 140 L 298 150 L 312 140" class="chalk-mint" />
+                    <circle cx="283" cy="139" r="3.5" class="chalk-mint-fill" />
+                    <circle cx="313" cy="139" r="3.5" class="chalk-mint-fill" />
+                    <text x="342" y="156" class="chalk-text-sm">حركة الشعر</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="diagram-inspector">
+                <span class="inspector-badge">${current.role}</span>
+                <h4 class="inspector-title">${current.label}</h4>
+                <p class="inspector-body">${current.detail}</p>
+                <div class="hotspot-pills">${pills}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (lesson.diagramType === 'nerve-system') {
+        return `
+          <section class="diagram-well" aria-label="توضع المادتين الرمادية والبيضاء">
+            <div class="diagram-header">
+              <h3 class="diagram-title">مقارنة توضع المادتين الرمادية والبيضاء (المخ مقابل النخاع الشوكي)</h3>
+            </div>
+            <div class="diagram-grid">
+              <div class="svg-stage">
+                <svg viewBox="0 0 420 210" role="img" aria-label="مقارنة مقطع المخ ومقطع النخاع الشوكي">
+                  <!-- Brain Cross Section -->
+                  <path d="M 95 40 C 45 40 35 120 75 145 C 90 155 115 155 130 145 C 165 120 155 40 95 40 Z" class="chalk-fill-dim" />
+                  <path d="M 95 54 C 60 54 54 114 82 132 C 95 140 112 138 122 130 C 145 112 138 54 95 54 Z" class="chalk-yellow-fill" />
+                  <text x="98" y="25" text-anchor="middle" class="chalk-text">المخ (مقطع عرضي)</text>
+                  <text x="98" y="96" text-anchor="middle" class="chalk-text-sm">بيضاء مركزية</text>
+                  <text x="98" y="176" text-anchor="middle" class="chalk-text-sm">رمادية محيطية (قشرة مخية)</text>
+
+                  <!-- Divider -->
+                  <line x1="210" y1="20" x2="210" y2="190" class="chalk-stroke-thin" />
+
+                  <!-- Spinal Cord Cross Section -->
+                  <ellipse cx="315" cy="98" rx="64" ry="50" class="chalk-yellow-fill" />
+                  <path d="M 288 70 Q 302 94 288 126 Q 315 106 342 126 Q 328 94 342 70 Q 315 88 288 70 Z" class="chalk-cyan-fill" />
+                  <text x="315" y="25" text-anchor="middle" class="chalk-text">النخاع الشوكي (مقطع عرضي)</text>
+                  <text x="315" y="102" text-anchor="middle" class="chalk-text-sm">رمادية مركزية H</text>
+                  <text x="315" y="176" text-anchor="middle" class="chalk-text-sm">بيضاء محيطية</text>
+                </svg>
+              </div>
+              <div class="diagram-inspector">
+                <span class="inspector-badge">قاعدة التعاكس</span>
+                <h4 class="inspector-title">تذكر مثال البطيخ!</h4>
+                <p class="inspector-body">
+                  في <strong>المخ</strong>: القشرة الخارجية رمادية (المادة الرمادية محيطية) واللب الداخلي أبيض (المادة البيضاء مركزية)، تماماً كالبطيخة لا نرى لبها حتى نقطعها.<br>
+                  وفي <strong>النخاع الشوكي</strong> ينعكس التوضع: المادة الرمادية مركزية على شكل حرف <bdi dir="ltr">H</bdi> والمادة البيضاء محيطية.
+                </p>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (lesson.diagramType === 'reflex-pathway') {
+        return `
+          <section class="diagram-well" aria-label="رسم القوس الانعكاسي للحركة اللاإرادية">
+            <div class="diagram-header">
+              <h3 class="diagram-title">مخطط الحركة اللاإرادية (القوس الانعكاسي — الاتجاه الجابذ والنابذ)</h3>
+            </div>
+            <div class="svg-stage" style="min-height:200px;">
+              <svg viewBox="0 0 640 170" role="img" aria-label="مخطط الحركة اللاإرادية">
+                <rect x="20" y="55" width="110" height="58" rx="8" class="chalk-coral-fill" />
+                <text x="75" y="82" text-anchor="middle" class="chalk-text">مستقبل حسي</text>
+                <text x="75" y="100" text-anchor="middle" class="chalk-text-sm">(تنبيه فعال)</text>
+
+                <path d="M 134 84 L 222 84" class="chalk-cyan" />
+                <polygon points="222,84 212,78 212,90" class="chalk-cyan-fill" />
+                <text x="178" y="65" text-anchor="middle" class="chalk-text-sm">ليف حسي (جابذ)</text>
+                <text x="178" y="108" text-anchor="middle" class="chalk-text-sm">رسالة حسية</text>
+
+                <rect x="228" y="42" width="165" height="84" rx="10" class="chalk-yellow-fill" />
+                <text x="310" y="75" text-anchor="middle" class="chalk-text">النخاع الشوكي</text>
+                <text x="310" y="96" text-anchor="middle" class="chalk-text-sm">مركز عصبي: يستقبل</text>
+                <text x="310" y="114" text-anchor="middle" class="chalk-text-sm">ويترجم ويحول لحركية</text>
+
+                <path d="M 398 84 L 486 84" class="chalk-mint" />
+                <polygon points="486,84 476,78 476,90" class="chalk-mint-fill" />
+                <text x="442" y="65" text-anchor="middle" class="chalk-text-sm">ليف حركي (نابذ)</text>
+                <text x="442" y="108" text-anchor="middle" class="chalk-text-sm">رسالة حركية</text>
+
+                <rect x="492" y="55" width="128" height="58" rx="8" class="chalk-mint-fill" />
+                <text x="556" y="82" text-anchor="middle" class="chalk-text">العضلة (منفذ)</text>
+                <text x="556" y="100" text-anchor="middle" class="chalk-text-sm">تستجيب بالتقلص</text>
+              </svg>
+            </div>
+          </section>
+        `;
+      }
+
+      if (lesson.diagramType === 'neuron-cord') {
+        return `
+          <section class="diagram-well" aria-label="رسم الخلية العصبية (العصبون)">
+            <div class="diagram-header">
+              <h3 class="diagram-title">بنية الخلية العصبية (العصبون الحركي) والعصب</h3>
+            </div>
+            <div class="svg-stage" style="min-height:210px;">
+              <svg viewBox="0 0 640 190" role="img" aria-label="رسم الخلية العصبية ومكوناتها">
+                <!-- Cell Body -->
+                <path d="M 85 52 L 105 78 L 136 74 L 116 98 L 132 128 L 100 116 L 76 138 L 80 105 L 52 92 L 82 84 Z" class="chalk-yellow-fill" />
+                <circle cx="96" cy="96" r="11" class="chalk-coral-fill" />
+                <text x="95" y="34" text-anchor="middle" class="chalk-text">جسم خلوي (به نواة)</text>
+                <text x="95" y="160" text-anchor="middle" class="chalk-text-sm">زوائد شجيرية + هيولى</text>
+
+                <!-- Axon & Myelin Sheath -->
+                <line x1="128" y1="96" x2="495" y2="96" class="chalk-coral" />
+                <rect x="160" y="82" width="56" height="28" rx="6" class="chalk-cyan-fill" />
+                <rect x="232" y="82" width="56" height="28" rx="6" class="chalk-cyan-fill" />
+                <rect x="304" y="82" width="56" height="28" rx="6" class="chalk-cyan-fill" />
+                <rect x="376" y="82" width="56" height="28" rx="6" class="chalk-cyan-fill" />
+                <text x="296" y="64" text-anchor="middle" class="chalk-text">ليف عصبي: محور أسطواني + غمد النخاعين العازل</text>
+                <text x="296" y="138" text-anchor="middle" class="chalk-text-sm">غمد النخاعين يمنع التماس الكهربائي بين الألياف</text>
+
+                <!-- Terminal arborization -->
+                <path d="M 495 96 L 548 64 M 495 96 L 555 96 M 495 96 L 548 128 M 530 75 L 560 54 M 530 116 L 560 138" class="chalk-mint" />
+                <text x="562" y="42" text-anchor="middle" class="chalk-text">تفرعات نهائية</text>
+              </svg>
+            </div>
+          </section>
+        `;
+      }
+
+      if (lesson.diagramType === 'brain-lobes') {
+        const current = BRAIN_HOTSPOTS.find((b) => b.id === APP_STATE.selectedBrainPart) || BRAIN_HOTSPOTS[0];
+        const pills = BRAIN_HOTSPOTS.map((b) => `
+          <button type="button" class="hotspot-pill ${b.id === current.id ? 'is-active' : ''}" onclick="selectBrainPart('${b.id}')">${b.label}</button>
+        `).join('');
+
+        return `
+          <section class="diagram-well" aria-label="خريطة شقوق وفصوص المخ التفاعلية">
+            <div class="diagram-header">
+              <h3 class="diagram-title">تشريح نصف الكرة المخية اليسرى: الشقوق الثلاثة والفصوص الأربعة</h3>
+            </div>
+            <div class="diagram-grid">
+              <div class="svg-stage">
+                <svg viewBox="0 0 420 245" role="img" aria-label="نصف كرة مخية مع الشقوق والفصوص">
+                  <!-- Brain outer contour (Frontal left/front, Occipital right/back with cerebellum below) -->
+                  <path d="M 65 135 C 52 72 108 32 195 32 C 292 32 355 68 355 128 C 355 162 320 172 275 165 C 235 158 195 178 138 175 C 95 172 72 158 65 135 Z" class="chalk-fill-dim" />
+                  <!-- Frontal lobe -->
+                  <path d="M 65 135 C 52 72 108 32 182 32 L 175 112 L 105 148 C 78 152 68 145 65 135 Z" class="chalk-cyan-fill chalk-hotspot ${current.id === 'frontal' ? 'is-selected' : ''}" onclick="selectBrainPart('frontal')" />
+                  <text x="118" y="96" text-anchor="middle" class="chalk-text">فص جبهي</text>
+                  <!-- Parietal lobe -->
+                  <path d="M 182 32 C 250 32 292 48 312 78 L 285 118 L 175 112 Z" class="chalk-yellow-fill chalk-hotspot ${current.id === 'parietal' ? 'is-selected' : ''}" onclick="selectBrainPart('parietal')" />
+                  <text x="242" y="76" text-anchor="middle" class="chalk-text">فص جداري</text>
+                  <!-- Temporal lobe -->
+                  <path d="M 142 128 L 280 122 L 265 163 C 225 160 185 176 138 172 Z" class="chalk-mint-fill chalk-hotspot ${current.id === 'temporal' ? 'is-selected' : ''}" onclick="selectBrainPart('temporal')" />
+                  <text x="210" y="148" text-anchor="middle" class="chalk-text">فص صدغي</text>
+                  <!-- Occipital lobe -->
+                  <path d="M 312 78 C 345 92 355 112 355 128 C 355 155 322 168 278 164 L 285 118 Z" class="chalk-coral-fill chalk-hotspot ${current.id === 'occipital' ? 'is-selected' : ''}" onclick="selectBrainPart('occipital')" />
+                  <text x="322" y="132" text-anchor="middle" class="chalk-text">قفوي</text>
+                  <!-- Sulci highlights -->
+                  <line x1="182" y1="30" x2="174" y2="115" class="chalk-coral chalk-hotspot" stroke-width="4" onclick="selectBrainPart('rolando')" />
+                  <text x="178" y="22" text-anchor="middle" class="chalk-text-sm">شق رولاندو</text>
+                  <line x1="120" y1="138" x2="278" y2="118" class="chalk-yellow chalk-hotspot" stroke-width="4" onclick="selectBrainPart('sylvius')" />
+                  <text x="98" y="192" text-anchor="middle" class="chalk-text-sm">شق سيلفيوس</text>
+                  <line x1="312" y1="78" x2="278" y2="164" class="chalk-cyan chalk-hotspot" stroke-width="4" onclick="selectBrainPart('perpendicular')" />
+                  <text x="345" y="72" text-anchor="middle" class="chalk-text-sm">الشق القائم</text>
+                  <!-- Cerebellum -->
+                  <ellipse cx="305" cy="195" rx="38" ry="22" class="chalk-fill-dim chalk-hotspot ${current.id === 'cerebellum' ? 'is-selected' : ''}" onclick="selectBrainPart('cerebellum')" />
+                  <text x="305" y="199" text-anchor="middle" class="chalk-text-sm">المخيخ (خلف)</text>
+                </svg>
+              </div>
+              <div class="diagram-inspector">
+                <span class="inspector-badge">${current.role}</span>
+                <h4 class="inspector-title">${current.label}</h4>
+                <p class="inspector-body">${current.detail}</p>
+                <div class="hotspot-pills">${pills}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (lesson.diagramType === 'three-activities') {
+        const scenario = PATHWAY_SCENARIOS.find((p) => p.id === APP_STATE.selectedPathway) || PATHWAY_SCENARIOS[0];
+        const scenarioBtns = PATHWAY_SCENARIOS.map((p) => `
+          <button type="button" class="hotspot-pill ${p.id === scenario.id ? 'is-active' : ''}" onclick="selectPathwayScenario('${p.id}')">${p.label}</button>
+        `).join('');
+        const chainHtml = scenario.nodes.map((node, idx) => {
+          const isLit = idx <= APP_STATE.pathwayStep;
+          const arrow = idx < scenario.nodes.length - 1 ? `<span class="pathway-arrow">←</span>` : '';
+          return `<span class="pathway-node ${isLit ? 'is-lit' : ''}">${idx + 1}. ${node}</span>${arrow}`;
+        }).join('');
+
+        return `
+          <section class="diagram-well" aria-label="محاكي الأنشطة العصبية الثلاثة">
+            <div class="diagram-header">
+              <h3 class="diagram-title">محاكي المسار العصبي التفاعلي: تتبّع السيالة خطوة بخطوة</h3>
+              <button type="button" class="chalk-btn is-primary" onclick="advancePathwayStep()">
+                <i data-lucide="zap" aria-hidden="true" style="width:16px;height:16px;"></i>
+                <span>${APP_STATE.pathwayStep >= scenario.nodes.length - 1 ? 'إعادة المسار من البداية' : 'الخطوة التالية في المسار'}</span>
+              </button>
+            </div>
+            <div class="hotspot-pills">${scenarioBtns}</div>
+            <div class="pathway-chain">${chainHtml}</div>
+          </section>
+        `;
+      }
+
+      if (lesson.diagramType === 'frog-lab') {
+        const exp = FROG_EXPERIMENTS.find((e) => e.id === APP_STATE.selectedFrogExp) || FROG_EXPERIMENTS[0];
+        const expBtns = FROG_EXPERIMENTS.map((e) => `
+          <button type="button" class="hotspot-pill ${e.id === exp.id ? 'is-active' : ''}" onclick="selectFrogExperiment('${e.id}')">${e.btn}</button>
+        `).join('');
+
+        return `
+          <section class="diagram-well" aria-label="مخبر تجارب الضفدع الشوكي">
+            <div class="diagram-header">
+              <h3 class="diagram-title">مخبر الضفدع الشوكي التفاعلي: نفّذ التجربة وشاهد النتيجة والتعليل</h3>
+            </div>
+            <div class="hotspot-pills">${expBtns}</div>
+            <div class="diagram-grid">
+              <div class="diagram-inspector">
+                <span class="inspector-badge">النتيجة التجريبية</span>
+                <h4 class="inspector-title">${exp.result}</h4>
+                <p class="inspector-body"><strong style="color:var(--tertiary);">التعليل النموذجي للبيام:</strong> ${exp.explanation}</p>
+              </div>
+              <div class="svg-stage" style="min-height:175px;">
+                <svg viewBox="0 0 320 175" role="img" aria-label="توضيح تجربة الضفدع الشوكي">
+                  <rect x="20" y="25" width="280" height="125" rx="8" class="chalk-fill-dim" />
+                  <circle cx="160" cy="48" r="14" class="chalk-coral-fill" />
+                  <line x1="150" y1="38" x2="170" y2="58" class="chalk-coral" />
+                  <line x1="170" y1="38" x2="150" y2="58" class="chalk-coral" />
+                  <text x="160" y="78" text-anchor="middle" class="chalk-text-sm">المخ مخرب</text>
+                  <line x1="160" y1="84" x2="160" y2="128" class="${exp.id === 'frog-cord-cut' ? 'chalk-coral' : 'chalk-mint'}" stroke-width="5" />
+                  <text x="160" y="143" text-anchor="middle" class="chalk-text-sm">${exp.id === 'frog-cord-cut' ? 'النخاع مخرب' : 'النخاع الشوكي سليم'}</text>
+                  <path d="M 160 112 L 95 130" class="${exp.id === 'frog-sciatic-central' || exp.id === 'frog-acid-2' || exp.id === 'frog-acid-3' ? 'chalk-yellow' : 'chalk-stroke-thin'}" />
+                  <path d="M 160 112 L 225 130" class="${exp.id === 'frog-sciatic-periph' || exp.id === 'frog-acid-1' || exp.id === 'frog-acid-2' || exp.id === 'frog-acid-3' ? 'chalk-yellow' : 'chalk-stroke-thin'}" />
+                  <text x="72" y="134" text-anchor="middle" class="chalk-text-sm">قدم يسرى</text>
+                  <text x="248" y="134" text-anchor="middle" class="chalk-text-sm">قدم يمنى</text>
+                </svg>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      return '';
+    }
+
+    // =========================================================================
+    // SECTION-LEVEL INTERACTIVE WIDGETS
+    // =========================================================================
+    function renderSectionInteractive(type) {
+      if (type === 'sense-classifier') {
+        const item = SENSE_EXAMPLES[APP_STATE.selectedSenseIdx] || SENSE_EXAMPLES[0];
+        return `
+          <div class="section-interactive-box">
+            <div class="interactive-label">
+              <i data-lucide="puzzle" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span>تدريب تفاعلي: استخرج العضو الحسي والحاسة والمنبه من الجملة</span>
+            </div>
+            <p style="margin:0;font-size:1.05rem;color:var(--on-surface);">«${item.sentence}»</p>
+            <div class="toolbar-actions" style="justify-content:flex-start;">
+              <button type="button" class="chalk-btn is-primary" onclick="toggleSenseAnswer()">
+                ${APP_STATE.showSenseAnswer ? 'إخفاء الحل' : 'إظهار التحليل الثلاثي'}
+              </button>
+              <button type="button" class="chalk-btn" onclick="nextSenseExample()">مثال آخر من الدرس ←</button>
+            </div>
+            ${APP_STATE.showSenseAnswer ? `
+              <div class="qa-feedback is-good">
+                <strong>العضو الحسي:</strong> ${item.organ} &nbsp;|&nbsp;
+                <strong>الحاسة:</strong> ${item.sense} &nbsp;|&nbsp;
+                <strong>المنبه:</strong> ${item.stimulus}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (type === 'pathway-sim') {
+        return `
+          <div class="section-interactive-box">
+            <div class="interactive-label">
+              <i data-lucide="arrow-left-right" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span>قاعدة التذكر السريع:</span>
+            </div>
+            <div class="pathway-chain">
+              <span class="pathway-node is-lit">نحو المركز العصبي = اتجاه جابذ</span>
+              <span class="pathway-arrow">|</span>
+              <span class="pathway-node is-lit">من المركز نحو العضلة = اتجاه نابذ</span>
+            </div>
+          </div>
+        `;
+      }
+
+      if (type === 'brain-injury-lab') {
+        const current = BRAIN_INJURY_CASES.find((c) => c.id === APP_STATE.selectedInjury) || BRAIN_INJURY_CASES[0];
+        const btns = BRAIN_INJURY_CASES.map((c) => `
+          <button type="button" class="hotspot-pill ${c.id === current.id ? 'is-active' : ''}" onclick="selectInjuryCase('${c.id}')">${c.symptom}</button>
+        `).join('');
+        return `
+          <div class="section-interactive-box">
+            <div class="interactive-label">
+              <i data-lucide="brain" aria-hidden="true" style="width:16px;height:16px;"></i>
+              <span>مختبر تشخيص الإصابات الدماغية (قاعدة التعاكس):</span>
+            </div>
+            <div class="hotspot-pills">${btns}</div>
+            <div class="qa-feedback is-good">
+              <strong>النتيجة:</strong> عند «${current.symptom}»، تكون الإصابة قد مست بدقة: <strong>${current.target}</strong>.
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    // =========================================================================
+    // RENDER LESSON WINDOW
+    // =========================================================================
+    function renderLessonWindow(lesson) {
+      const doneCount = lesson.sections.filter((s) => APP_STATE.masteredSections[s.id]).length;
+
+      const indexChips = lesson.sections.map((s, idx) => {
+        const isDone = Boolean(APP_STATE.masteredSections[s.id]);
+        return `
+          <button type="button" class="index-chip ${isDone ? 'is-mastered' : ''}" onclick="jumpToSection('${s.id}')">
+            <span>${idx + 1}. ${s.title}</span>
+            ${isDone ? '<span>✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const sectionsHtml = lesson.sections.map((sec, idx) => {
+        const isOpen = Boolean(APP_STATE.openSections[sec.id]);
+        const isDone = Boolean(APP_STATE.masteredSections[sec.id]);
+
+        const bulletsHtml = sec.bullets ? `<ul class="chalk-points">${sec.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>` : '';
+
+        const tableHtml = sec.table ? `
+          <div class="chalk-table-wrap">
+            <table class="chalk-table">
+              <thead><tr>${sec.table.headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>${sec.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>
+          </div>
+        ` : '';
+
+        const calloutHtml = sec.callout ? `
+          <div class="chalk-callout ${sec.callout.tone === 'cyan' ? 'is-cyan' : sec.callout.tone === 'coral' ? 'is-coral' : ''}">
+            <span class="chalk-callout-title">${sec.callout.title}</span>
+            <div>${sec.callout.text}</div>
+          </div>
+        ` : '';
+
+        const interactiveHtml = sec.interactiveType ? renderSectionInteractive(sec.interactiveType) : '';
+
+        const qaHtml = sec.qa.map((item, qIdx) => {
+          const saved = APP_STATE.answeredSectionQuiz[item.id];
+          const optsHtml = item.options.map((opt, oIdx) => {
+            let cls = 'qa-opt-btn';
+            if (saved) {
+              if (oIdx === item.correct) cls += ' is-correct';
+              else if (oIdx === saved.selected && !saved.correct) cls += ' is-wrong';
+            }
+            return `<button type="button" class="${cls}" onclick="answerSectionQuestion('${item.id}', ${oIdx}, ${item.correct})">${opt}</button>`;
+          }).join('');
+
+          const fbHtml = saved ? `
+            <div class="qa-feedback ${saved.correct ? 'is-good' : 'is-bad'}">
+              <strong>${saved.correct ? 'أحسنت يا أسامة! إجابة صحيحة:' : 'انتبه! الإجابة الصحيحة هي:'}</strong> ${item.explain}
+            </div>
+          ` : '';
+
+          return `
+            <div class="qa-item">
+              <p class="qa-question">سؤال ${qIdx + 1}: ${item.q}</p>
+              <div class="qa-options">${optsHtml}</div>
+              ${fbHtml}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="lesson-section-card ${isDone ? 'is-mastered' : ''}" id="sec-card-${sec.id}">
+            <button type="button" class="section-head-btn" onclick="toggleSection('${sec.id}')" aria-expanded="${isOpen ? 'true' : 'false'}">
+              <div class="section-head-left">
+                <span class="section-num-badge">${idx + 1}</span>
+                <h3 class="section-title-text">${sec.title}</h3>
+              </div>
+              <div class="section-head-right">
+                <span class="status-pill ${isDone ? 'is-done' : ''}">${isDone ? 'تم الفهم والحفظ ✓' : 'قيد المراجعة'}</span>
+                <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" aria-hidden="true" style="width:18px;height:18px;"></i>
+              </div>
+            </button>
+            <div class="section-content-body" ${isOpen ? '' : 'hidden'}>
+              <div class="chalk-prose"><p>${sec.prose}</p></div>
+              ${bulletsHtml}
+              ${tableHtml}
+              ${calloutHtml}
+              ${interactiveHtml}
+              <div class="section-qa-box">
+                <div class="section-qa-head">
+                  <h4 class="section-qa-title">أسئلة وأجوبة تفاعلية لتثبيت هذا القسم</h4>
+                </div>
+                ${qaHtml}
+              </div>
+              <div class="section-footer-bar">
+                <span style="font-size:0.86rem;color:var(--on-surface-variant);">بعد فهم هذا القسم وحل أسئلته، ثبّته في سجلك:</span>
+                <button type="button" class="chalk-btn ${isDone ? 'is-positive' : 'is-primary'}" onclick="toggleMasteredSection('${sec.id}')">
+                  <i data-lucide="check-circle" aria-hidden="true" style="width:16px;height:16px;"></i>
+                  <span>${isDone ? 'مثبت في الحفظ ✓ (انقر للإلغاء)' : 'تثبيت القسم كمحفوظ ✓'}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <section class="lesson-window" aria-label="${lesson.title}">
+          <div class="window-titlebar">
+            <div class="window-dots" aria-hidden="true">
+              <span class="w-dot d1"></span><span class="w-dot d2"></span><span class="w-dot d3"></span>
+            </div>
+            <div class="window-heading-group">
+              <h2 class="window-heading">${lesson.shortNum}: ${lesson.title}</h2>
+              <p class="window-desc">${lesson.subtitle}</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="chalk-btn" onclick="expandAllSectionsInLesson('${lesson.id}', true)">فتح كل الأقسام</button>
+              <button type="button" class="chalk-btn" onclick="expandAllSectionsInLesson('${lesson.id}', false)">طيّ الكل</button>
+            </div>
+          </div>
+
+          <div class="window-body">
+            <div class="section-index-bar" aria-label="أقسام وعناوين الدرس">
+              ${indexChips}
+              <span class="status-pill" style="margin-right:auto;">إنجاز الدرس: <bdi dir="ltr">${doneCount}/${lesson.sections.length}</bdi></span>
+            </div>
+
+            ${renderLessonDiagram(lesson)}
+
+            <div class="lesson-sections-list">
+              ${sectionsHtml}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER DEDICATED Q&A WINDOW
+    // =========================================================================
+    function getFilteredQaItems() {
+      const query = APP_STATE.qaSearch.trim().toLowerCase();
+      return QA_BANK.filter((item) => {
+        if (APP_STATE.qaFilterLesson !== 'all' && item.lesson !== APP_STATE.qaFilterLesson) return false;
+        if (APP_STATE.qaFilterCat !== 'all' && item.cat !== APP_STATE.qaFilterCat) return false;
+        if (query && !item.q.toLowerCase().includes(query) && !item.a.toLowerCase().includes(query)) return false;
+        return true;
+      });
+    }
+
+    function buildQaCardsHtml(filtered) {
+      if (filtered.length === 0) {
+        return `<div class="chalk-callout"><span class="chalk-callout-title">لا توجد أسئلة مطابقة</span><div>غيّر كلمات البحث أو اختر «جميع الدروس» لعرض البنك كاملاً.</div></div>`;
+      }
+      return filtered.map((item) => {
+        const lessonObj = LESSONS.find((l) => l.id === item.lesson);
+        const lessonTag = lessonObj ? lessonObj.shortNum : '';
+        const isStarred = Boolean(APP_STATE.starredQuestions[item.id]);
+        const isMastered = Boolean(APP_STATE.masteredQuestions[item.id]);
+
+        if (APP_STATE.qaMode === 'flashcards') {
+          const isRevealed = Boolean(APP_STATE.revealedFlashcards[item.id]);
+          return `
+            <article class="flashcard">
+              <div>
+                <div class="flashcard-meta">
+                  <span>${lessonTag} — ${item.cat}</span>
+                  <span>${isMastered ? 'محفوظ ✓' : ''}</span>
+                </div>
+                <h3 class="flashcard-q">${item.q}</h3>
+              </div>
+              ${isRevealed ? `<div class="flashcard-a">${item.a}</div>` : ''}
+              <div class="flashcard-actions">
+                <button type="button" class="chalk-btn is-primary" onclick="toggleRevealFlashcard('${item.id}')">
+                  ${isRevealed ? 'إخفاء الجواب' : 'كشف الجواب النموذجي'}
+                </button>
+                <button type="button" class="chalk-btn ${isMastered ? 'is-positive' : ''}" onclick="toggleMasteredQuestion('${item.id}')">
+                  ${isMastered ? 'تم الحفظ ✓' : 'حفظتها'}
+                </button>
+                <button type="button" class="chalk-btn" onclick="toggleStarQuestion('${item.id}')" aria-label="تمييز السؤال">
+                  ${isStarred ? '★ مهمة' : '☆'}
+                </button>
+              </div>
+            </article>
+          `;
+        } else {
+          const saved = APP_STATE.answeredBankQuiz[item.id];
+          const optsHtml = item.options.map((opt, idx) => {
+            let cls = 'qa-opt-btn';
+            if (saved) {
+              if (idx === item.correct) cls += ' is-correct';
+              else if (idx === saved.selected && !saved.correct) cls += ' is-wrong';
+            }
+            return `<button type="button" class="${cls}" onclick="answerBankQuestion('${item.id}', ${idx}, ${item.correct})">${opt}</button>`;
+          }).join('');
+          return `
+            <article class="flashcard">
+              <div class="flashcard-meta">
+                <span>${lessonTag} — ${item.cat}</span>
+                <span>${saved ? (saved.correct ? 'صحيحة ✓' : 'أعد المحاولة ✕') : 'لم يُجب بعد'}</span>
+              </div>
+              <h3 class="flashcard-q">${item.q}</h3>
+              <div class="qa-options">${optsHtml}</div>
+              ${saved ? `<div class="qa-feedback ${saved.correct ? 'is-good' : 'is-bad'}">${item.a}</div>` : ''}
+            </article>
+          `;
+        }
+      }).join('');
+    }
+
+    function renderQaBankWindow() {
+      const lessonOpts = [
+        `<option value="all" ${APP_STATE.qaFilterLesson === 'all' ? 'selected' : ''}>جميع الدروس (1 إلى 7)</option>`,
+        ...LESSONS.map((l) => `<option value="${l.id}" ${APP_STATE.qaFilterLesson === l.id ? 'selected' : ''}>${l.shortNum}: ${l.title}</option>`)
+      ].join('');
+
+      const categories = [...new Set(QA_BANK.map((q) => q.cat))];
+      const catOpts = [
+        `<option value="all" ${APP_STATE.qaFilterCat === 'all' ? 'selected' : ''}>كل التصنيفات</option>`,
+        ...categories.map((c) => `<option value="${c}" ${APP_STATE.qaFilterCat === c ? 'selected' : ''}>${c}</option>`)
+      ].join('');
+
+      const filtered = getFilteredQaItems();
+      const cardsHtml = buildQaCardsHtml(filtered);
+
+      return `
+        <section class="lesson-window" aria-label="نافذة الأسئلة والأجوبة الشاملة">
+          <div class="window-titlebar">
+            <div class="window-dots" aria-hidden="true">
+              <span class="w-dot d1"></span><span class="w-dot d2"></span><span class="w-dot d3"></span>
+            </div>
+            <div class="window-heading-group">
+              <h2 class="window-heading">نافذة الأسئلة والأجوبة الشاملة — بنك المراجعة والبيام</h2>
+              <p class="window-desc">ابحث، راجع ببطاقات الحفظ التفاعلية، أو اختبر نفسك في جميع دروس الاتصال العصبي.</p>
+            </div>
+          </div>
+
+          <div class="window-body">
+            <div class="qa-bank-controls">
+              <div class="field-group">
+                <label for="qa-search-input" class="field-label">البحث في الأسئلة والأجوبة:</label>
+                <input id="qa-search-input" type="search" class="chalk-input" value="${APP_STATE.qaSearch}" oninput="setQaSearch(this.value)" placeholder="مثال: روفيني، رولاندو، الإيثر، جابذ، السحايا...">
+              </div>
+              <div class="field-group">
+                <label for="qa-lesson-select" class="field-label">تصفية حسب الدرس:</label>
+                <select id="qa-lesson-select" class="chalk-select" onchange="setQaFilterLesson(this.value)">
+                  ${lessonOpts}
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="qa-cat-select" class="field-label">تصفية حسب النوع:</label>
+                <select id="qa-cat-select" class="chalk-select" onchange="setQaFilterCat(this.value)">
+                  ${catOpts}
+                </select>
+              </div>
+            </div>
+
+            <div class="qa-mode-switcher">
+              <div class="toolbar-actions" style="justify-content:flex-start;">
+                <button type="button" class="chalk-btn ${APP_STATE.qaMode === 'flashcards' ? 'is-primary' : ''}" onclick="setQaMode('flashcards')">
+                  <i data-lucide="layers" aria-hidden="true" style="width:16px;height:16px;"></i>
+                  <span>وضع بطاقات السؤال والجواب</span>
+                </button>
+                <button type="button" class="chalk-btn ${APP_STATE.qaMode === 'quiz' ? 'is-primary' : ''}" onclick="setQaMode('quiz')">
+                  <i data-lucide="check-square" aria-hidden="true" style="width:16px;height:16px;"></i>
+                  <span>وضع الاختبار التفاعلي</span>
+                </button>
+              </div>
+              <div class="toolbar-actions">
+                ${APP_STATE.qaMode === 'flashcards' ? `
+                  <button type="button" class="chalk-btn" onclick="revealAllFlashcards(true)">كشف كل الأجوبة</button>
+                  <button type="button" class="chalk-btn" onclick="revealAllFlashcards(false)">إخفاء الكل</button>
+                ` : ''}
+                <span class="status-pill qa-count-pill">النتائج المعروضة: <bdi dir="ltr">${filtered.length}</bdi></span>
+              </div>
+            </div>
+
+            <div class="qa-card-grid">
+              ${cardsHtml}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDER & EVENT HANDLERS (hoisted function declarations)
+    // =========================================================================
+    function renderActiveWindow() {
+      const host = document.getElementById('active-window-host');
+      if (!host) return;
+      if (APP_STATE.activeWindow === 'qa-bank') {
+        host.innerHTML = renderQaBankWindow();
+      } else {
+        const lesson = LESSONS.find((l) => l.id === APP_STATE.activeWindow) || LESSONS[0];
+        host.innerHTML = renderLessonWindow(lesson);
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderDock();
+      renderActiveWindow();
+      updateKpis();
+      const notesEl = document.getElementById('osama-notes-input');
+      if (notesEl && notesEl.value !== APP_STATE.notes) {
+        notesEl.value = APP_STATE.notes || '';
+      }
+      const fontBtn = document.getElementById('font-toggle-btn');
+      if (fontBtn) {
+        const span = fontBtn.querySelector('span');
+        if (span) span.textContent = APP_STATE.cleanFontMode ? 'العودة للخط اليدوي' : 'تبديل إلى خط أوضح';
+      }
+      document.documentElement.classList.toggle('clean-font-mode', Boolean(APP_STATE.cleanFontMode));
+    }
+
+    function switchWindow(winId) {
+      APP_STATE.activeWindow = winId;
+      if (winId !== 'qa-bank') {
+        const lesson = LESSONS.find((l) => l.id === winId);
+        if (lesson && lesson.sections.length > 0) {
+          const anyOpen = lesson.sections.some((s) => APP_STATE.openSections[s.id]);
+          if (!anyOpen) APP_STATE.openSections[lesson.sections[0].id] = true;
+        }
+      }
+      renderAll();
+      persistState();
+    }
+
+    function toggleSection(secId) {
+      APP_STATE.openSections[secId] = !APP_STATE.openSections[secId];
+      renderActiveWindow();
+      persistState();
+    }
+
+    function jumpToSection(secId) {
+      APP_STATE.openSections[secId] = true;
+      renderActiveWindow();
+      const el = document.getElementById(`sec-card-${secId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      persistState();
+    }
+
+    function expandAllSectionsInLesson(lessonId, open) {
+      const lesson = LESSONS.find((l) => l.id === lessonId);
+      if (!lesson) return;
+      lesson.sections.forEach((s) => {
+        APP_STATE.openSections[s.id] = open;
+      });
+      renderActiveWindow();
+      persistState();
+    }
+
+    function toggleMasteredSection(secId) {
+      APP_STATE.masteredSections[secId] = !APP_STATE.masteredSections[secId];
+      renderAll();
+      persistState();
+    }
+
+    function answerSectionQuestion(qId, selectedIdx, correctIdx) {
+      APP_STATE.answeredSectionQuiz[qId] = {
+        selected: selectedIdx,
+        correct: selectedIdx === correctIdx
+      };
+      renderActiveWindow();
+      persistState();
+    }
+
+    function selectSkinPart(partId) {
+      APP_STATE.selectedSkinPart = partId;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function selectBrainPart(partId) {
+      APP_STATE.selectedBrainPart = partId;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function selectPathwayScenario(scenarioId) {
+      APP_STATE.selectedPathway = scenarioId;
+      APP_STATE.pathwayStep = 0;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function advancePathwayStep() {
+      const scenario = PATHWAY_SCENARIOS.find((p) => p.id === APP_STATE.selectedPathway) || PATHWAY_SCENARIOS[0];
+      APP_STATE.pathwayStep = APP_STATE.pathwayStep >= scenario.nodes.length - 1 ? 0 : APP_STATE.pathwayStep + 1;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function selectInjuryCase(caseId) {
+      APP_STATE.selectedInjury = caseId;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function toggleSenseAnswer() {
+      APP_STATE.showSenseAnswer = !APP_STATE.showSenseAnswer;
+      renderActiveWindow();
+    }
+
+    function nextSenseExample() {
+      APP_STATE.selectedSenseIdx = (APP_STATE.selectedSenseIdx + 1) % SENSE_EXAMPLES.length;
+      APP_STATE.showSenseAnswer = false;
+      renderActiveWindow();
+    }
+
+    function selectFrogExperiment(expId) {
+      APP_STATE.selectedFrogExp = expId;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function setQaMode(mode) {
+      APP_STATE.qaMode = mode;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function setQaFilterLesson(val) {
+      APP_STATE.qaFilterLesson = val;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function setQaFilterCat(val) {
+      APP_STATE.qaFilterCat = val;
+      renderActiveWindow();
+      persistState();
+    }
+
+    function setQaSearch(val) {
+      APP_STATE.qaSearch = val;
+      const filtered = getFilteredQaItems();
+      const grid = document.querySelector('.qa-card-grid');
+      if (grid) {
+        grid.innerHTML = buildQaCardsHtml(filtered);
+      }
+      const countPill = document.querySelector('.qa-count-pill');
+      if (countPill) {
+        countPill.innerHTML = `النتائج المعروضة: <bdi dir="ltr">${filtered.length}</bdi>`;
+      }
+    }
+
+    function toggleRevealFlashcard(qId) {
+      APP_STATE.revealedFlashcards[qId] = !APP_STATE.revealedFlashcards[qId];
+      renderActiveWindow();
+      persistState();
+    }
+
+    function revealAllFlashcards(show) {
+      QA_BANK.forEach((item) => {
+        APP_STATE.revealedFlashcards[item.id] = show;
+      });
+      renderActiveWindow();
+      persistState();
+    }
+
+    function toggleMasteredQuestion(qId) {
+      APP_STATE.masteredQuestions[qId] = !APP_STATE.masteredQuestions[qId];
+      renderAll();
+      persistState();
+    }
+
+    function toggleStarQuestion(qId) {
+      APP_STATE.starredQuestions[qId] = !APP_STATE.starredQuestions[qId];
+      renderActiveWindow();
+      persistState();
+    }
+
+    function answerBankQuestion(qId, selectedIdx, correctIdx) {
+      APP_STATE.answeredBankQuiz[qId] = {
+        selected: selectedIdx,
+        correct: selectedIdx === correctIdx
+      };
+      renderAll();
+      persistState();
+    }
+
+    function toggleFontMode() {
+      APP_STATE.cleanFontMode = !APP_STATE.cleanFontMode;
+      renderAll();
+      persistState();
+    }
+
+    function saveOsamaNotes(val) {
+      APP_STATE.notes = val;
+      const status = document.getElementById('notes-save-status');
+      if (status) status.textContent = `تم حفظ الملاحظة ✓`;
+      persistState();
+    }
+
+    function handleResetProgress(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = 'اضغط ثانيةً لتأكيد التصفير';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = 'تصفير التقدم';
+
+      APP_STATE.masteredSections = {};
+      APP_STATE.answeredSectionQuiz = {};
+      APP_STATE.revealedFlashcards = {};
+      APP_STATE.masteredQuestions = {};
+      APP_STATE.answeredBankQuiz = {};
+      APP_STATE.starredQuestions = {};
+      renderAll();
+      persistState();
+    }
+
+    function exportProgressSummary() {
+      const stats = computeMasteryStats();
+      const lines = [
+        `ملخص تقدم: سبورة أسامة ضيف الله للحفظ والمراجعة`,
+        `الأقسام المثبتة: ${stats.masteredCount} من ${TOTAL_SECTIONS}`,
+        `نسبة الإجابات الصحيحة: ${stats.pct}% (${stats.correctTotal}/${stats.answeredTotal})`,
+        `نقاط المراجعة: ${stats.stars}`,
+        ``,
+        `ملاحظات أسامة الشخصية:`,
+        APP_STATE.notes || `(لا توجد ملاحظات مسجلة بعد)`
+      ];
+      const status = document.getElementById('notes-save-status');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join('\n'),
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'osama-blackboard-summary.txt'
+        });
+        if (status) status.textContent = `تم تصدير ملخص التقدم بنجاح ✓`;
+      } else {
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'osama-blackboard-summary.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+        if (status) status.textContent = `تم تنزيل ملخص التقدم بنجاح ✓`;
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            Object.assign(APP_STATE, saved);
+          }
+        }
+      } catch (err) {
+        // Continue with defaults if initial state load fails
+      }
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) {
+          const local = JSON.parse(raw);
+          if (local && typeof local === 'object') Object.assign(APP_STATE, local);
+        }
+      } catch (err) { /* تجاهل */ }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
